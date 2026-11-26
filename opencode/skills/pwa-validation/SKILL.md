@@ -60,7 +60,7 @@ mon-projet.test, mon-projet.local, mon-projet.localhost {
 3. **Tests unitaires** : `npm test` + `pytest` (si micro-services Python) — écrits par `lead-dev` / `integrations`, pas par `ops-quality`
 4. **Build** : `npm run build` sans erreur ni warning bloquant
 5. **Preview** : servir le **build de production** (`npm run preview`) via Caddy en **`https://mon-projet.test`** — jamais `localhost`, jamais le serveur de dev (scores non représentatifs).
-6. **Banc QA & Validation Scénarios** : exécuter la campagne de tests sur `https://mon-projet.test/admin/test` (ou `/test`) : dérouler les formulaires interactifs, certifier les scénarios au vert (`passed`), consigner les éventuels bugs en base (`failed`).
+6. **Banc QA & Validation Scénarios Agile (`docs/tests/SCENARIOS-XXX-*.md`)** : vérifier que les scénarios Agile de la spec sont synchronisés et exécutés sur `https://mon-projet.test/admin/test` (ou `/test`) + Playwright. Exiger **`100 %` des `P0_BLOCKING`** au vert (`passed`) et rapporter le ratio `P0`/`P1` passés/total ; consigner tout échec en base (`failed`) et ouvrir une Issue GitHub si bloquant.
 7. **Tests E2E** : `playwright-cli` — parcours réels (auth, paiement, CRUD, hors-ligne), screenshots succès/échec. Checklist : `assets/checklists/e2e.md`
 8. **Audit design automatisé** : `impeccable detect <src>` — 59 règles déterministes anti-slop ; sortie `--json` CI-friendly. **Épingler en devDependency** (`npm i -D impeccable`) — pas de `npx` à la volée sur un paquet non épinglé.
    - Si la landing utilise `scroll-craft` : exécuter `shoot.mjs --url https://mon-projet.test` (desktop, mobile `390×844`, `reduced-motion`) pour vérifier *dead scroll*, *cues*, contraste sur vidéo et générer `sheet.png`.

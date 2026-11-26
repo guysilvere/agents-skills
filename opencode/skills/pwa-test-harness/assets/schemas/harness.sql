@@ -28,14 +28,18 @@ CREATE TABLE IF NOT EXISTS qa_suites (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Scénarios de validation
+-- 3. Scénarios de validation (Agile BDD / QA)
 CREATE TABLE IF NOT EXISTS qa_scenarios (
-  id TEXT PRIMARY KEY,                 -- ex: 'AUTH-TC-001', 'PAY-TC-003'
+  id TEXT PRIMARY KEY,                 -- ex: 'TC-AUTH-01', 'AUTH-TC-001'
   suite_id TEXT NOT NULL REFERENCES qa_suites(id) ON DELETE CASCADE,
   spec_id TEXT REFERENCES project_specs(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   description TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'nominal' CHECK(category IN ('nominal', 'alternatif', 'limite', 'securite', 'pwa-offline')),
   severity TEXT NOT NULL DEFAULT 'major' CHECK(severity IN ('critical', 'major', 'minor')),
+  test_level TEXT NOT NULL DEFAULT 'harness' CHECK(test_level IN ('unit', 'integration', 'harness', 'e2e')),
+  preconditions TEXT,                  -- Rôle (docs/credentials.md) et état initial requis
+  steps_json TEXT,                     -- JSON array des étapes Gherkin (Étant donné / Quand / Alors)
   expected_outcome TEXT NOT NULL,
   test_payload TEXT,                  -- JSON des fixtures d'essai pour le formulaire
   display_order INTEGER DEFAULT 0,

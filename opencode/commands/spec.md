@@ -10,4 +10,5 @@ Génère une spécification fonctionnelle unitaire pour $ARGUMENTS (nom de la fo
    - Intent (Problème/Objectif), User Story, Exigences (table ID/Exigence/DoD), Edge cases, PWA/Offline, Modèle de données & API, Fichiers impactés, Tâches d'exécution.
 3. Statut initial : DRAFT.
 4. Si des décisions sont ouvertes, liste-les en fin de fichier ; sinon passe le statut à APPROVED après validation utilisateur.
-5. Respecte la living documentation : si la spec impacte DB/API/UI, signale les fichiers docs à mettre à jour.
+5. Une fois la spec APPROVED, propose d'enchaîner avec `/test-plan SPEC-XXX` pour générer les scénarios de tests Agile (`docs/tests/SCENARIOS-XXX-<nom>.md`) avant le développement.
+6. Respecte la living documentation : si la spec impacte DB/API/UI, signale les fichiers docs à mettre à jour.

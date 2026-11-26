@@ -90,3 +90,109 @@ export function scanSpecsDirectory(specsDir = 'docs/specs'): ParsedSpec[] {
     return parseSpecMarkdown(content, file);
   });
 }
+
+export type ScenarioCategory = 'nominal' | 'alternatif' | 'limite' | 'securite' | 'pwa-offline';
+export type ScenarioTestLevel = 'unit' | 'integration' | 'harness' | 'e2e';
+
+export interface ParsedScenario {
+  id: string;
+  specId: string | null;
+  suiteId: string;
+  title: string;
+  category: ScenarioCategory;
+  severity: 'critical' | 'major' | 'minor';
+  testLevel: ScenarioTestLevel;
+  actor: string;
+  preconditions: string;
+  steps: string[];
+  expectedOutcome: string;
+}
+
+const VALID_CATEGORIES = new Set<ScenarioCategory>([
+  'nominal',
+  'alternatif',
+  'limite',
+  'securite',
+  'pwa-offline',
+]);
+
+const VALID_LEVELS = new Set<ScenarioTestLevel>(['unit', 'integration', 'harness', 'e2e']);
+
+function extractField(block: string, label: string): string {
+  const regex = new RegExp(`^[-*]\\s*\\*\\*${label}\\*\\*\\s*:\\s*(.+)$`, 'mi');
+  const match = block.match(regex);
+  return match ? match[1].replace(/`/g, '').trim() : '';
+}
+
+export function parseScenariosMarkdown(content: string, filename: string): ParsedScenario[] {
+  const baseName = path.basename(filename, '.md');
+  const specLinkMatch = content.match(/SPEC-[A-Z0-9-]+/i);
+  const specId = specLinkMatch ? specLinkMatch[0].toUpperCase() : null;
+  const suiteId = baseName
+    .replace(/^SCENARIOS-\d+-?/i, '')
+    .toLowerCase() || 'general';
+
+  const sections = content.split(/^###\s+/m).slice(1);
+  const scenarios: ParsedScenario[] = [];
+
+  for (const section of sections) {
+    const firstLineEnd = section.indexOf('\n');
+    const header = (firstLineEnd === -1 ? section : section.slice(0, firstLineEnd)).trim();
+    const idTitleMatch = header.match(/^(TC-[A-Z0-9-]+)\s*[—:-]\s*(.+)$/i);
+    if (!idTitleMatch) continue;
+
+    const id = idTitleMatch[1].toUpperCase();
+    const title = idTitleMatch[2].trim();
+
+    const rawCategory = extractField(section, 'Catégorie').toLowerCase() as ScenarioCategory;
+    const category: ScenarioCategory = VALID_CATEGORIES.has(rawCategory) ? rawCategory : 'nominal';
+
+    const rawPriority = extractField(section, 'Priorité').toUpperCase();
+    const severity: ParsedScenario['severity'] =
+      rawPriority.includes('P0') ? 'critical' : rawPriority.includes('P2') ? 'minor' : 'major';
+
+    const rawLevel = extractField(section, 'Niveau').toLowerCase() as ScenarioTestLevel;
+    const testLevel: ScenarioTestLevel = VALID_LEVELS.has(rawLevel) ? rawLevel : 'harness';
+
+    const actor = extractField(section, 'Acteur') || 'utilisateur';
+    const preconditions = extractField(section, 'Préconditions') || 'Aucune';
+    const expectedOutcome = extractField(section, 'Résultat attendu') || 'Conforme aux étapes Gherkin';
+
+    const steps: string[] = [];
+    const stepMatches = section.matchAll(/^\s*[-*]\s*\*\*(Étant donné|Quand|Et|Alors)\*\*\s+(.+)$/gim);
+    for (const m of stepMatches) {
+      steps.push(`${m[1]} ${m[2].trim()}`);
+    }
+
+    scenarios.push({
+      id,
+      specId,
+      suiteId,
+      title,
+      category,
+      severity,
+      testLevel,
+      actor,
+      preconditions: `[${actor}] ${preconditions}`,
+      steps,
+      expectedOutcome,
+    });
+  }
+
+  return scenarios;
+}
+
+export function scanScenariosDirectory(testsDir = 'docs/tests'): ParsedScenario[] {
+  if (!fs.existsSync(testsDir)) {
+    return [];
+  }
+
+  const files = fs
+    .readdirSync(testsDir)
+    .filter(f => f.endsWith('.md') && f.startsWith('SCENARIOS-'));
+  return files.flatMap(file => {
+    const fullPath = path.join(testsDir, file);
+    const content = fs.readFileSync(fullPath, 'utf-8');
+    return parseScenariosMarkdown(content, file);
+  });
+}

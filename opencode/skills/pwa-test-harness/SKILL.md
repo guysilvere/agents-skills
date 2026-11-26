@@ -22,11 +22,15 @@ metadata:
   - **Arrêt obligatoire** : demander impérativement à l'utilisateur : *« Les pages de suivi des Specs et de Tests QA n'existent pas encore sur ce projet. Souhaites-tu que je crée le cockpit de test et de specs maintenant ? »*.
   - Ne jamais créer ces routes sans accord explicite de l'utilisateur.
 
-## Règle de rétro-compatibilité Markdown (`docs/specs/`)
+## Règle de rétro-compatibilité Markdown (`docs/specs/` & `docs/tests/`)
 - Si des fichiers Markdown existent dans `docs/specs/SPEC-XXX.md` :
   - **Les utiliser impérativement comme ressource principale** pour peupler la table `project_specs`.
   - Extraire le titre, l'intent/résumé, les critères d'acceptation (DoD) et la thématique via le script `assets/scripts/sync-specs.ts`.
-  - Créer automatiquement les scénarios QA correspondants dans `qa_scenarios`.
+- **Scénarios de tests Agile (`docs/tests/SCENARIOS-XXX-<nom>.md`)** :
+  - Source unique de vérité des scénarios fonctionnels détaillés (générés en Phase 5 via `/test-plan SPEC-XXX` à partir du template `assets/templates/SCENARIOS-XXX.md`).
+  - Couvrent obligatoirement les **5 familles Agile PWA** : `nominal` (Happy Path), `alternatif`, `limite` (Negative/Boundary), `securite` (RBAC/Anti-IDOR), `pwa-offline` (Offline + mobile `390×844`).
+  - Chaque scénario (`TC-<DOMAINE>-NN`) porte : `Catégorie`, `Priorité` (`P0_BLOCKING`/`P1_CORE`/`P2_NICE_TO_HAVE`), `Niveau` (`unit`/`integration`/`harness`/`e2e`), `Acteur` (`docs/credentials.md`), `Préconditions`, étapes Gherkin (`Étant donné / Quand / Alors`) et `Résultat attendu`.
+  - Ingestion automatique vers `qa_scenarios` via `scanScenariosDirectory('docs/tests')` dans `assets/scripts/sync-specs.ts` (zéro ressaisie manuelle dans `/admin/test`).
 
 ## Ordre de développement du projet (Dès la Phase 3)
 - Au démarrage de tout projet (neuf ou existant), les **premières pages créées doivent être les pages de Specs et de Tests** :
@@ -63,9 +67,10 @@ metadata:
   - Mobile-first, Tailwind CSS fluide, design épuré en dark mode.
 
 ## Assets à consulter
-- `assets/schemas/harness.sql` : schéma complet de base de données Turso/SQLite.
+- `assets/templates/SCENARIOS-XXX.md` : template Agile BDD/Gherkin des scénarios de tests PWA (`docs/tests/`).
+- `assets/schemas/harness.sql` : schéma complet de base de données Turso/SQLite (`qa_scenarios` enrichi).
 - `assets/templates/routes/+page.svelte` : template complet avec Kanban, Liste et banc QA.
 - `assets/templates/routes/+page.server.ts` : serveur SvelteKit (chargement & actions).
 - `assets/templates/routes/+server.ts` : API JSON interne pour agents IA et MCP local.
-- `assets/scripts/sync-specs.ts` : script d'ingestion des specs Markdown existantes.
+- `assets/scripts/sync-specs.ts` : script d'ingestion des specs (`docs/specs/`) et scénarios Agile (`docs/tests/`).
 - `assets/templates/mcp/project-mcp.json` : configuration MCP de projet local.

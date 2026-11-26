@@ -23,10 +23,11 @@ Rédige `docs/specs/SPEC-XXX-<nom>.md` avec :
 - Fichiers impactés
 - Tâches d'exécution (T1 backend, T2 UI, T3 build/lint, T4 commit)
 
-## Étape 3 — Statut
+## Étape 3 — Statut & Scénarios Agile
 
 - Statut initial : DRAFT → soumettre à l'utilisateur pour APPROVED.
+- Une fois APPROVED, proposer d'enchaîner avec `/test-plan SPEC-XXX` pour produire `docs/tests/SCENARIOS-XXX-<nom>.md` avant la Phase 6.
 
 ## Étape 4 — Livrable
 
-Présente le chemin du fichier, le statut, et les tâches ordonnées.
+Présente le chemin du fichier, le statut, les tâches ordonnées et la commande `/test-plan SPEC-XXX` prête à lancer.

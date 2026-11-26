@@ -19,9 +19,9 @@
 | 2 | Stack | `docs/BLUEPRINT.md` | `lead-dev` |
 | 3 | Design | `docs/DESIGN_SYSTEM.md` (`design-pwa-system` + `scroll-craft` si landing premium) | `lead-dev` |
 | 4 | Données | `docs/DATABASE.md` + schéma harness | `lead-dev` |
-| 5 | Specs & Cockpit QA | `docs/specs/SPEC-XXX.md` + `/admin/specs` & `/admin/test` (Kanban/QA) | `lead-dev` |
-| 6 | Développement | code fonctionnel guidé par tests au vert | `lead-dev` (+ `integrations` si externe) |
-| 7 | Validation | banc `/admin/test` validé + rapport ops | `ops-quality` |
+| 5 | Specs & Cockpit QA | `docs/specs/SPEC-XXX.md` + `docs/tests/SCENARIOS-XXX.md` (`/test-plan`) + `/admin/specs` & `/admin/test` | `lead-dev` |
+| 6 | Développement | code fonctionnel + tests guidés par `SCENARIOS-XXX` | `lead-dev` (+ `integrations` si externe) |
+| 7 | Validation | scénarios `P0`/`P1` + banc `/admin/test` validés + rapport ops | `ops-quality` |
 | 8 | Déploiement | `docs/RUNBOOK.md` | `ops-quality` |
 | 9 | SEO / contenu | landing, métadonnées, JSON-LD | `lead-dev` |
 | 10 | Living doc & release | docs à jour + tag | `lead-dev` → `ops-quality` |
@@ -42,13 +42,14 @@ Format d'arrêt attendu : `⛔ STOP — validation humaine requise : <action> / 
 
 ## Qui écrit les tests
 
-| Périmètre | Écrit | Exécute / juge |
-| --- | --- | --- |
-| Fonctionnalités | `lead-dev` | `ops-quality` |
-| Intégrations (paiement, webhooks, emails) | `integrations` | `ops-quality` |
-| Couverture | — | `ops-quality` |
+| Périmètre | Conçoit les scénarios (Phase 5) | Écrit le code de test (Phase 6) | Exécute / juge (Phase 7) |
+| --- | --- | --- | --- |
+| Fonctionnalités PWA | `lead-dev` (`docs/tests/SCENARIOS-XXX.md` via `/test-plan`) | `lead-dev` (unit + intégration) | `ops-quality` |
+| Intégrations (paiement, webhooks, emails) | `integrations` (cas sandbox, HMAC, dunning) | `integrations` | `ops-quality` |
+| Couverture & conformité `P0`/`P1` | — | — | `ops-quality` |
 
-- **DoD** : aucune spec ne passe à DONE sans « tests écrits et verts ».
+- **Approche Agile (Shift-Left / ATDD)** : après approbation d'une `SPEC-XXX`, `/test-plan` génère `docs/tests/SCENARIOS-XXX-<nom>.md` (5 familles : nominal, alternatif, limites, sécurité/IDOR, PWA/offline) puis synchronise `/admin/test`.
+- **DoD** : aucune spec ne passe à DONE sans `100 %` des scénarios `P0_BLOCKING` verts et « tests écrits et verts ».
 - `lead-dev` lance lint + typecheck + tests rapides **avant** de déléguer à `ops-quality`.
 - `ops-quality` ne corrige pas : il rapporte.
 
@@ -72,6 +73,7 @@ Bloquants : <liste priorisée, vide si aucun>
 | --- | --- | --- |
 | lint / typecheck | ✅ ⚠️ ⛔ | commande + sortie |
 | tests | ✅ ⚠️ ⛔ | nombre passés / échoués |
+| scénarios Agile (`SCENARIOS-XXX`) | ✅ ⚠️ ⛔ | `P0` passés/total · `P1` passés/total (`/admin/test` + E2E) |
 | build | ✅ ⚠️ ⛔ | taille des bundles |
 | Lighthouse | ✅ ⚠️ ⛔ | scores + TBT |
 | a11y / SEO / sécurité | ✅ ⚠️ ⛔ | points relevés |

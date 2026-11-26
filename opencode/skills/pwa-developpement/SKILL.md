@@ -45,6 +45,7 @@ metadata:
 - Toute nouvelle fonctionnalité → `docs/specs/SPEC-XXX-nom.md` avec le template standard obligatoire :
   - Intent (Problème/Objectif), User Story, Exigences (table ID/Exigence/DoD), Edge cases, PWA/Offline, Modèle de données & API, Fichiers impactés, Tâches.
 - Statuts : DRAFT → APPROVED → IN_PROGRESS → DONE.
+- Après `APPROVED` : lancer `/test-plan SPEC-XXX` pour produire le cahier de scénarios Agile dans `docs/tests/SCENARIOS-XXX-<nom>.md` avant la Phase 6 (template dans `pwa-test-harness`).
 - Template : `assets/templates/SPEC-XXX.md`.
 
 ## 3bis. Décisions d'architecture (ADR)
@@ -104,7 +105,7 @@ projet/
 ├── docker-compose.dev.yml     # Dev local avec hot-reload (OrbStack)
 ├── docker-compose.yml         # Prod / Staging
 ├── .env.example
-└── docs/ (CADRAGE, BLUEPRINT, DATABASE, DESIGN_SYSTEM, specs/, adr/, RUNBOOK)
+└── docs/ (CADRAGE, BLUEPRINT, DATABASE, DESIGN_SYSTEM, specs/, tests/, adr/, RUNBOOK)
 ```
 
 ## 7. Base de données (DATABASE.md)
@@ -125,6 +126,7 @@ projet/
 | Variable d'environnement | `.env.example` + mapping `AGENTS.md` |
 | Endpoint d'API | registre **OpenAPI** (généré depuis les schémas Zod — skill `api-best-practices`) |
 | **Parcours visible par l'utilisateur** | **`docs/USER_GUIDE.md`** |
+| **Exigence métier, edge case ou règle RBAC modifiée** | **`docs/tests/SCENARIOS-XXX-*.md`** (via `/test-plan`) |
 | **Accès local, compte test, mot de passe modifié** | **`docs/credentials.md`** (local uniquement, non commité) |
 | Décision structurelle | nouvel **ADR** (§ 3bis, immuable) |
 
