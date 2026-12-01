@@ -31,11 +31,9 @@ metadata:
 - **Attribution du port, Caddy & `/etc/hosts` (`~/Projets/PROJECTS_REGISTRY.md`)** : réserver impérativement un port hôte unique dans le registre central `~/Projets/PROJECTS_REGISTRY.md` (aucun doublon de port autorisé). Configurer le site local `<projet>.test` et `<projet>.local` dans `~/.config/caddy/Caddyfile` (recharger Caddy) et vérifier/inscrire impérativement les hôtes dans `/etc/hosts` (sur `127.0.0.1` et `::1`) en s'assurant de l'absence d'erreurs ou de conflits.
 - Template : `assets/templates/AGENTS.md`, `assets/templates/credentials.md`, `assets/templates/PROJECTS_REGISTRY.md`, `assets/templates/README.md`, `assets/configs/.env.example`.
 
-## 1bis. Initialisation du Cockpit Specs & Banc de Tests QA
-- **Dès la mise en place du projet** : initialiser les pages de suivi des Specs et de Tests QA (`/admin/specs` et `/admin/test` ou `/admin/harness`).
-- ⚠️ **Si ces pages n'existent pas** : demander explicitement la validation à l'utilisateur avant création (cf. skill `pwa-test-harness`).
-- **Rétro-compatibilité** : si des specs existent déjà sous forme Markdown dans `docs/specs/`, les utiliser pour amorcer la base de données Turso/SQLite.
-- Schéma SQL : charger `pwa-test-harness/assets/schemas/harness.sql`.
+## 1bis. Initialisation du Cockpit Specs (`/admin/specs`) & Banc de Tests QA (`/admin/test`)
+- **Timing (Phase 4 → ouverture Phase 5)** : appliquer `pwa-test-harness/assets/schemas/harness.sql` dans `file:<projet>.local.db` en Phase 4 (`DATABASE.md`), puis monter systématiquement `/admin/specs` et `/admin/test` (`assets/templates/routes/admin-specs/` et `admin-test/`) en ouverture de Phase 5 (avant `SPEC-001`).
+- **Écriture atomique DB + Markdown & lecture directe IA** : toute création/édition de Spec ou Test Case met à jour **à la fois** `<projet>.local.db` **et** son fichier Markdown (`sync-specs.ts`). Pendant le dev, l'IA lit directement `<projet>.local.db` (résultats par étape + commentaires humains) et applique un `⛔ STOP` bloquant avant toute modification d'une spec ou d'un test existant/validé.
 
 ## 2. Règle de branche
 - Vérifier la branche active AVANT toute modification : `git branch --show-current`.
@@ -45,6 +43,7 @@ metadata:
 - Toute nouvelle fonctionnalité → `docs/specs/SPEC-XXX-nom.md` avec le template standard obligatoire :
   - Intent (Problème/Objectif), User Story, Exigences (table ID/Exigence/DoD), Edge cases, PWA/Offline, Modèle de données & API, Fichiers impactés, Tâches.
 - Statuts : DRAFT → APPROVED → IN_PROGRESS → DONE.
+- Après `APPROVED` : lancer `/test-plan SPEC-XXX` pour produire le cahier de scénarios Agile dans `docs/tests/SCENARIOS-XXX-<nom>.md` avant la Phase 6 (template dans `pwa-test-harness`).
 - Template : `assets/templates/SPEC-XXX.md`.
 
 ## 3bis. Décisions d'architecture (ADR)
@@ -104,7 +103,7 @@ projet/
 ├── docker-compose.dev.yml     # Dev local avec hot-reload (OrbStack)
 ├── docker-compose.yml         # Prod / Staging
 ├── .env.example
-└── docs/ (CADRAGE, BLUEPRINT, DATABASE, DESIGN_SYSTEM, specs/, adr/, RUNBOOK)
+└── docs/ (CADRAGE, BLUEPRINT, DATABASE, DESIGN_SYSTEM, specs/, tests/, adr/, RUNBOOK)
 ```
 
 ## 7. Base de données (DATABASE.md)
@@ -125,6 +124,7 @@ projet/
 | Variable d'environnement | `.env.example` + mapping `AGENTS.md` |
 | Endpoint d'API | registre **OpenAPI** (généré depuis les schémas Zod — skill `api-best-practices`) |
 | **Parcours visible par l'utilisateur** | **`docs/USER_GUIDE.md`** |
+| **Exigence métier, edge case ou règle RBAC modifiée** | **`docs/tests/SCENARIOS-XXX-*.md`** (via `/test-plan`) |
 | **Accès local, compte test, mot de passe modifié** | **`docs/credentials.md`** (local uniquement, non commité) |
 | Décision structurelle | nouvel **ADR** (§ 3bis, immuable) |
 

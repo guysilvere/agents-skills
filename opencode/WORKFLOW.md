@@ -19,9 +19,9 @@
 | 2 | Stack | `docs/BLUEPRINT.md` | `lead-dev` |
 | 3 | Design | `docs/DESIGN_SYSTEM.md` (`design-pwa-system` + `scroll-craft` si landing premium) | `lead-dev` |
 | 4 | Données | `docs/DATABASE.md` + schéma harness | `lead-dev` |
-| 5 | Specs & Cockpit QA | `docs/specs/SPEC-XXX.md` + `/admin/specs` & `/admin/test` (Kanban/QA) | `lead-dev` |
-| 6 | Développement | code fonctionnel guidé par tests au vert | `lead-dev` (+ `integrations` si externe) |
-| 7 | Validation | banc `/admin/test` validé + rapport ops | `ops-quality` |
+| 5 | Specs & Cockpit QA | `docs/specs/SPEC-XXX.md` + `docs/tests/SCENARIOS-XXX.md` (`/test-plan`) + `/admin/specs` & `/admin/test` | `lead-dev` |
+| 6 | Développement | code fonctionnel + tests guidés par `SCENARIOS-XXX` | `lead-dev` (+ `integrations` si externe) |
+| 7 | Validation | scénarios `P0`/`P1` + banc `/admin/test` validés + rapport ops | `ops-quality` |
 | 8 | Déploiement | `docs/RUNBOOK.md` | `ops-quality` |
 | 9 | SEO / contenu | landing, métadonnées, JSON-LD | `lead-dev` |
 | 10 | Living doc & release | docs à jour + tag | `lead-dev` → `ops-quality` |
@@ -32,6 +32,7 @@ Aucune action ci-dessous sans un « oui » humain explicite, **quel que soit l'a
 
 - fin de phase 0 (cadrage), phase 2 (stack), phase 4 (schéma de données) ;
 - toute spec touchant au paiement, avant implémentation ;
+- toute modification par l'IA d'une Spec (`SPEC-XXX` / `project_specs`) ou d'un Test Case (`SCENARIOS-XXX` / `qa_scenarios`) existant ou validé par l'humain ;
 - merge vers `main`, tag et release ;
 - déploiement staging et production ;
 - migration de schéma sur une base non locale ;
@@ -42,13 +43,19 @@ Format d'arrêt attendu : `⛔ STOP — validation humaine requise : <action> / 
 
 ## Qui écrit les tests
 
-| Périmètre | Écrit | Exécute / juge |
-| --- | --- | --- |
-| Fonctionnalités | `lead-dev` | `ops-quality` |
-| Intégrations (paiement, webhooks, emails) | `integrations` | `ops-quality` |
-| Couverture | — | `ops-quality` |
+| Périmètre | Conçoit les scénarios (Phase 5) | Écrit le code de test (Phase 6) | Exécute / juge (Phase 7) |
+| --- | --- | --- | --- |
+| Fonctionnalités PWA | `lead-dev` (`docs/tests/SCENARIOS-XXX.md` via `/test-plan`) | `lead-dev` (unit + intégration) | `ops-quality` |
+| Intégrations (paiement, webhooks, emails) | `integrations` (cas sandbox, HMAC, dunning) | `integrations` | `ops-quality` |
+| Couverture & conformité `P0`/`P1` | — | — | `ops-quality` |
 
-- **DoD** : aucune spec ne passe à DONE sans « tests écrits et verts ».
+- **Approche Agile digitalisée (Shift-Left / ATDD)** :
+  - **Timing** : schéma `harness.sql` initialisé avec `DATABASE.md` en Phase 4 ; pages dédiées `/admin/specs` et `/admin/test` montées systématiquement en ouverture de Phase 5 (liées à `file:<projet>.local.db`).
+  - **Écriture atomique DB + Markdown** : toute création/édition d'une Spec ou d'un Test Case met à jour **à la fois** `<projet>.local.db` **et** son fichier Markdown (`docs/specs/SPEC-XXX.md` / `docs/tests/SCENARIOS-XXX.md`). Les résultats d'exécution (`PASS`/`FAIL`/`NOT APPLICABLE`, runs, commentaires) vivent en DB locale avec export Markdown à la demande.
+  - **Statuts de Spec unifiés** : `DRAFT → APPROVED → IN_PROGRESS → TESTING → DONE`.
+  - **Format Test Case obligatoire** : `Purpose` + tableau numéroté 4 colonnes (`# | Étape à suivre | Résultat espéré | Statut` : `PASS` / `FAIL` / `NOT APPLICABLE` / `—`) couvrant les 5 familles (`nominal`, `alternatif`, `limite`, `securite`, `pwa-offline`).
+  - **Lecture directe IA & jalon bloquant** : l'IA lit directement `<projet>.local.db` (résultats par étape, commentaires humains) ; toute modification d'une spec ou d'un Test Case existant/validé exige un `⛔ STOP` et une validation humaine explicite.
+- **DoD** : aucune spec ne passe à DONE sans `100 %` des scénarios `P0_BLOCKING` verts et « tests écrits et verts ».
 - `lead-dev` lance lint + typecheck + tests rapides **avant** de déléguer à `ops-quality`.
 - `ops-quality` ne corrige pas : il rapporte.
 
@@ -72,6 +79,7 @@ Bloquants : <liste priorisée, vide si aucun>
 | --- | --- | --- |
 | lint / typecheck | ✅ ⚠️ ⛔ | commande + sortie |
 | tests | ✅ ⚠️ ⛔ | nombre passés / échoués |
+| scénarios Agile (`SCENARIOS-XXX`) | ✅ ⚠️ ⛔ | `P0` passés/total · `P1` passés/total (`/admin/test` + E2E) |
 | build | ✅ ⚠️ ⛔ | taille des bundles |
 | Lighthouse | ✅ ⚠️ ⛔ | scores + TBT |
 | a11y / SEO / sécurité | ✅ ⚠️ ⛔ | points relevés |
@@ -99,11 +107,12 @@ Lors de la création d'un SaaS et tout au long du développement :
 
 ## Lancement & prévisualisation locale (Docker, OrbStack & Caddy)
 
-- **Conteneurisation obligatoire via OrbStack** : pour voir, exécuter ou tester l'application ou le SaaS en local, toujours démarrer l'environnement via **Docker et OrbStack** :
+- **Conteneurisation obligatoire via OrbStack (100 % Docker)** : pour voir, exécuter ou tester l'application en local, toujours démarrer l'environnement via **Docker et OrbStack** :
   ```bash
-  docker compose -f docker-compose.dev.yml up
+  docker compose -f docker-compose.dev.yml up             # dev quotidien
+  docker compose -f docker-compose.preview.yml up --build # build prod (adapter-node) pour Lighthouse / ops-quality
   ```
-- **Zéro serveur nu sur la machine hôte** : ne jamais exécuter un serveur de dev directement sur l'hôte sans conteneurisation dès qu'il s'agit de voir ou tester le site.
+- **Zéro serveur nu sur la machine hôte** : ne jamais exécuter un serveur de dev ni `npm run preview` directement sur l'hôte (utiliser `docker-compose.preview.yml` ou `--profile preview` derrière Caddy `https://<projet>.test`).
 - **Auto-démarrage forcé de Caddy** : dès qu'une prévisualisation ou un accès local est demandé, vérifier la présence du démon Caddy (`pgrep -f caddy`). S'il n'est pas actif, le démarrer automatiquement en arrière-plan (`caddy run --config ~/.config/caddy/Caddyfile &`).
 - **Vérification et assainissement préalable de `/etc/hosts`** : avant tout lancement local, inspecter obligatoirement `/etc/hosts` pour s'assurer que les domaines locaux du projet (`<projet>.test`, `<projet>.local`, etc.) sont bien configurés vers `127.0.0.1` et `::1`. Si un host n'est pas enregistré, l'ajouter et vérifier que `/etc/hosts` est exempt d'erreurs, de lignes orphelines ou de conflits.
 - **Création du site local Caddy (.test / .local)** : si le domaine `<projet>.test` (et son alias `<projet>.local`) n'est pas encore présent dans `~/.config/caddy/Caddyfile`, créer automatiquement le bloc avec `tls internal` et `reverse_proxy localhost:<PORT_RESERVE>`, puis appliquer via `caddy reload --config ~/.config/caddy/Caddyfile`.
@@ -160,7 +169,7 @@ Lors de la création d'un SaaS et tout au long du développement :
 
 ## Ajouter une nouvelle skill
 
-1. Créer `~/.config/opencode/skills/<nom>/SKILL.md` — frontmatter `name` (= nom du dossier) + `description` (ce que fait la skill **et quand la déclencher)**, section `## Assets`.
+1. Créer `opencode/skills/<nom>/SKILL.md` — frontmatter `name` (= nom du dossier) + `description` (ce que fait la skill **et quand la déclencher**), section `## Assets`, puis exécuter `./scripts/sync-skills.sh --local`.
 2. L'invoquer : `skill <nom>`.
 3. Aucune modification d'agent : la permission `skill: allow` rend toute skill disponible aux 3 agents.
 

@@ -34,7 +34,7 @@ Tu es `integrations`, le spécialiste argent & API tierces de l'écosystème Age
 9. Stockage Cloudflare R2 via URLs présignées : clé d'objet générée serveur, bucket privé, expiration courte, taille et type contraints (une URL PUT seule ne le fait pas).
 10. Emails transactionnels Brevo/Mailtrap : SPF/DKIM/DMARC sur le domaine, OTP courts et à usage unique, reset sans énumération de compte.
 11. Factures PDF : générées côté serveur SvelteKit (runtime Node), numérotation séquentielle sans trou, factures immuables.
-12. **Tests obligatoires** : signature valide/invalide/absente, rejeu du même événement, montant incohérent, transition d'état interdite, fournisseur indisponible. **Sandbox uniquement.**
+12. **Tests obligatoires & jalon bloquant** : signature valide/invalide/absente, rejeu du même événement, montant incohérent, transition d'état interdite, fournisseur indisponible (**sandbox uniquement**). Lire `<projet>.local.db` si existante et appliquer `⛔ STOP` avant toute modification d'une Spec ou d'un Test Case existant/validé.
 13. Charge `api-paiements` pour la référence exacte de la passerelle (et le MCP paiement si disponible).
 14. Jamais de secret en clair (variables d'environnement) ; **coordonnées et numéros de téléphone/Mobile Money masqués** dans les logs.
 15. **Bugs & incidents (projets GitHub)** : ouvrir/rattacher une **Issue GitHub** (`issue_write` / `gh issue create`) avant résolution pour tout bug, échec webhook/paiement récurrent ou erreur non résolue dès la 1re tentative ; consigner les pistes en commentaires ; fermer après validation (`/fix`).

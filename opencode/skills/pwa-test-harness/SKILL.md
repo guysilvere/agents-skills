@@ -1,6 +1,6 @@
 ---
 name: pwa-test-harness
-description: Cockpit de developpement, specifications vivantes et banc de tests QA pour PWA (Kanban et Liste de suivi, scenarios de test interactifs /admin/test, persistance SQLite). Utiliser pour piloter le developpement et tester les flux metier en cours de dev. Pour la validation globale pre-commit et audits CI, voir pwa-validation.
+description: Cockpit digitalise de specifications (/admin/specs) et banc de tests QA (/admin/test) lies a la base locale SQLite/Turso. Format Test Case Purpose + tableau d'etapes numerotees (PASS/FAIL/NOT APPLICABLE), lecture directe DB par l'IA et jalon humain bloquant avant modification.
 license: MIT
 compatibility: opencode, antigravity, claude
 metadata:
@@ -11,61 +11,52 @@ metadata:
 # pwa-test-harness
 
 ## Ce que je fais
-- Initialise et pilote le cockpit de développement (`/admin/specs` et `/admin/test` ou route combinée `/admin/harness`).
-- Double affichage des spécifications et tâches : **vue Kanban** (colonnes de workflow) et **vue Liste** tabulaire filtrable.
-- Banc d'essai QA interactif : formulaires de simulation, exécution de tests, marqueurs d'état à un clic (`PASS`, `FAIL`, `TODO`), journalisation des bugs.
-- Persistance et historisation des campagnes de test en base Turso (libSQL) / SQLite.
-- Synchronisation bidirectionnelle avec les specs Markdown (`docs/specs/*.md`).
+- Digitalise les spécifications (`/admin/specs`, vues Kanban + Liste) et les tests QA (`/admin/test`, tableau numéroté interactif) sur **chaque projet**, liés directement à la base locale `file:<projet>.local.db`.
+- Maintient la **double source synchronisée** : fichiers Markdown (`docs/specs/SPEC-XXX-*.md`, `docs/tests/SCENARIOS-XXX-*.md`) **et** base locale `<projet>.local.db` (jamais l'un sans l'autre).
+- Permet à l'IA de **lire directement la base locale** (specs, Test Cases, résultats par étape, commentaires humains) pendant la conception et le développement.
+- Impose un **jalon bloquant (`⛔ STOP`)** avant toute modification par l'IA d'une Spec ou d'un Test Case existant.
 
-## Règle d'initialisation obligatoire (Arrêt & Accord Humain)
-- ⚠️ **Si les pages `/admin/specs` et `/admin/test` (ou `/admin/harness`) n'existent pas dans le projet** :
-  - **Arrêt obligatoire** : demander impérativement à l'utilisateur : *« Les pages de suivi des Specs et de Tests QA n'existent pas encore sur ce projet. Souhaites-tu que je crée le cockpit de test et de specs maintenant ? »*.
-  - Ne jamais créer ces routes sans accord explicite de l'utilisateur.
+## Création systématique (Phase 4 → ouverture Phase 5)
+- Sur **tout projet PWA / SaaS**, initialiser systématiquement le cockpit digitalisé (aucun blocage manuel préalable) :
+  1. **Phase 4 (Données)** : appliquer le schéma SQL `assets/schemas/harness.sql` dans `file:<projet>.local.db` avec `docs/DATABASE.md`.
+  2. **Ouverture Phase 5 (avant `SPEC-001`)** : monter `/admin/specs` (`assets/templates/routes/admin-specs/`) — vues Kanban + Liste (`DRAFT → APPROVED → IN_PROGRESS → TESTING → DONE`), critères DoD, commentaires Humain ↔ IA, lien vers `/admin/test?spec=SPEC-XXX`.
+  3. **Ouverture Phase 5 (avant `SCENARIOS-001`)** : monter `/admin/test` (`assets/templates/routes/admin-test/`) — rédaction de Test Cases, tableau numéroté d'étapes avec statuts 1-clic, notes inline, campagnes (`qa_runs`), compteurs `P0`/`P1`, commentaires Humain ↔ IA.
+  4. Synchroniser `docs/specs/` et `docs/tests/` avec `<projet>.local.db` via `assets/scripts/sync-specs.ts`.
 
-## Règle de rétro-compatibilité Markdown (`docs/specs/`)
-- Si des fichiers Markdown existent dans `docs/specs/SPEC-XXX.md` :
-  - **Les utiliser impérativement comme ressource principale** pour peupler la table `project_specs`.
-  - Extraire le titre, l'intent/résumé, les critères d'acceptation (DoD) et la thématique via le script `assets/scripts/sync-specs.ts`.
-  - Créer automatiquement les scénarios QA correspondants dans `qa_scenarios`.
+## Format obligatoire des Test Cases (`docs/tests/SCENARIOS-XXX-<nom>.md` & `/admin/test`)
+- Couvrent obligatoirement les **5 familles Agile PWA** : `nominal`, `alternatif`, `limite`, `securite` (RBAC/Anti-IDOR), `pwa-offline` (Offline + mobile `390×844`).
+- Chaque Test Case (`TC-<DOMAINE>-NN`) contient :
+  - **Purpose** : 1 à 2 phrases expliquant l'objectif métier ou sécurité vérifié.
+  - **Méta** : `Catégorie` · `Priorité` (`P0_BLOCKING` / `P1_CORE` / `P2_NICE_TO_HAVE`) · `Niveau` (`unit` / `integration` / `harness` / `e2e`) · `Exigence` (`REQ-XX`).
+  - **Acteur** (`docs/credentials.md`) & **Préconditions**.
+  - **Tableau numéroté 4 colonnes** : `| # | Étape à suivre | Résultat espéré | Statut |`.
+  - **Statuts par étape** : `—` (non exécuté) · `PASS` · `FAIL` (observé + lien Issue GitHub si `P0_BLOCKING`) · `NOT APPLICABLE` (motif obligatoire en note).
+  - **Verdict global auto-calculé** : `FAIL` si ≥ 1 étape `FAIL` · `PASS` si toutes les étapes applicables sont `PASS` · `NOT APPLICABLE` si toutes `NOT APPLICABLE` · sinon `PENDING`.
 
-## Ordre de développement du projet (Dès la Phase 3)
-- Au démarrage de tout projet (neuf ou existant), les **premières pages créées doivent être les pages de Specs et de Tests** :
-  1. Cadrage & Stack validés.
-  2. Création de la migration SQL (`assets/schemas/harness.sql`).
-  3. Montage de la route Cockpit `/admin/harness` (ou `/admin/specs` + `/admin/test`).
-  4. Enregistrement des specs et des critères d'acceptation.
-  5. Implémentation du code métier guidée par la validation des tests au vert.
+## Lecture directe de `<projet>.local.db` par l'IA
+- Pendant la conception, le développement et le debug, l'IA **lit directement** `<projet>.local.db` (via `sqlite3` / client libSQL / `GET /admin/test` & `GET /admin/specs` / `AI_READ_QUERIES` dans `sync-specs.ts`) pour consulter :
+  - Les specs (`project_specs`) et les commentaires ouverts (`qa_comments` où `entity_type = 'spec'`).
+  - Les Test Cases (`qa_scenarios`), les résultats détaillés par étape (`qa_results.steps_results_json`), les notes d'échec et les commentaires humains (`qa_comments` où `entity_type = 'scenario'`).
+- Ne jamais demander à l'utilisateur de recopier des résultats ou commentaires déjà présents dans `<projet>.local.db`.
 
-## Fonctionnalités de l'interface Cockpit
+## Garde-fou IA bloquant avant modification (`⛔ STOP`)
+- L'IA **peut** proposer l'ajout ou la mise à jour d'une Spec ou d'un Test Case (et enregistrer une question dans `qa_comments` avec `requires_human_validation = 1`).
+- **Règle bloquante absolue** : avant de modifier une Spec (`project_specs` / `SPEC-XXX.md`) ou un Test Case (`qa_scenarios` / `SCENARIOS-XXX.md`) existant ou validé (`human_validated = 1`), l'IA **DOIT** :
+  1. Poser ses questions ou présenter le diff précis proposé à l'utilisateur.
+  2. **S'arrêter (`⛔ STOP`)** et attendre une validation humaine explicite.
+  3. Sans réponse humaine explicite, **aucune écriture** en base ni dans le fichier Markdown n'est autorisée.
 
-### 1. Gestion des Specs & Tâches
-- **Double affichage Liste & Kanban** :
-  - **Vue Kanban** : 5 colonnes de progression (`DRAFT` → `READY` → `IN_PROGRESS` → `TESTING` → `DONE`). Déplacement de cartes à un clic ou drag & drop.
-  - **Vue Liste** : tableau synthétique avec filtres par statut, recherche plein texte, thématique et tri par priorité (`P0_BLOCKING`, `P1_CORE`, `P2_NICE_TO_HAVE`).
-- **Annotations & Complétion IA / Humain** :
-  - Champ de note libre pour orienter le correctif.
-  - Possibilité pour l'humain ou l'agent (`lead-dev`, `integrations`) de marquer une spec comme `DONE` ou `TESTING`.
+## Écriture atomique DB locale + Markdown
+- **Structure (Specs & Test Cases)** : toute création ou modification (via `/admin/specs`, `/admin/test` ou par l'IA après validation) met à jour **de façon atomique** `<projet>.local.db` **et** le fichier Markdown versionné (`docs/specs/SPEC-XXX-<nom>.md` / `docs/tests/SCENARIOS-XXX-<nom>.md`). Zéro écrasement, zéro perte.
+- **Exécution QA** : les résultats par étape (`PASS`/`FAIL`/`NOT APPLICABLE`), campagnes (`qa_runs`) et commentaires (`qa_comments`) vivent dans `<projet>.local.db` (avec export Markdown à la demande).
 
-### 2. Banc de Tests QA & Formulaires interactifs
-- Groupement par thématique / suite (Authentification, Paiements, PWA Offline, R2, etc.).
-- Formulaires de simulation interactifs : déclenchement d'un appel API avec fixtures pré-remplies.
-- Marqueurs d'état à 1 clic : `Succès (Vert)` | `Échec (Rouge)` | `Reset/Pending (Gris)`.
-- Journalisation immédiate des erreurs et traces en base (`qa_results`).
-- Conservation de l'historique : les anciens tests restent consultables même lors de l'ajout de nouveaux scénarios.
+## Sécurité & Contrôle d'accès
+- Libre en local (`https://<projet>.test/admin/test` et `/admin/specs`) ; en production, protégé par vérification applicative `locals.user?.isSuperAdmin` (`404` sinon) — Turso sans RLS.
+- Jamais de secret ni de mot de passe de production dans la base locale ou les fichiers Markdown.
 
-## Sécurité & Contrôle d'accès applicatif
-- **Accès Super Admin strict** :
-  - Page accessible librement en environnement local `.test` et staging.
-  - En production : route **désactivée par défaut** (404) ou réservée aux utilisateurs avec rôle `super_admin`.
-  - Turso n'ayant pas de RLS, la vérification s'opère côté serveur dans `+page.server.ts` ou `hooks.server.ts`.
-- **Règles visuelles Agence Bulles** :
-  - **Zéro emoji** dans l'interface (utiliser des icônes SVG/Lucide).
-  - Mobile-first, Tailwind CSS fluide, design épuré en dark mode.
-
-## Assets à consulter
-- `assets/schemas/harness.sql` : schéma complet de base de données Turso/SQLite.
-- `assets/templates/routes/+page.svelte` : template complet avec Kanban, Liste et banc QA.
-- `assets/templates/routes/+page.server.ts` : serveur SvelteKit (chargement & actions).
-- `assets/templates/routes/+server.ts` : API JSON interne pour agents IA et MCP local.
-- `assets/scripts/sync-specs.ts` : script d'ingestion des specs Markdown existantes.
-- `assets/templates/mcp/project-mcp.json` : configuration MCP de projet local.
+## Fichiers fournis (assets)
+- `assets/schemas/harness.sql` : schéma SQL (`project_specs`, `qa_suites`, `qa_scenarios`, `qa_runs`, `qa_results`, `qa_comments`, `qa_activity_log`).
+- `assets/templates/SCENARIOS-XXX.md` : template tabulaire des Test Cases (5 familles Agile).
+- `assets/scripts/sync-specs.ts` : parseur/exporteur bidirectionnel Markdown ↔ DB (`exportSpecToMarkdown`, `exportScenarioToMarkdown`) + `AI_READ_QUERIES`.
+- `assets/templates/routes/admin-test/` : page SvelteKit `/admin/test` (`+page.svelte`, `+page.server.ts`, `+server.ts`).
+- `assets/templates/routes/admin-specs/` : page SvelteKit `/admin/specs` (`+page.svelte`, `+page.server.ts`, `+server.ts`).

@@ -21,6 +21,7 @@ Charge la skill `pwa-validation` :
 
 - Build + lint + typecheck.
 - Tests unitaires (règles métier, calculs de prix).
+- Scénarios Agile (`docs/tests/SCENARIOS-XXX-*.md`) via `/admin/test` + Playwright : vérifier `100 %` des `P0_BLOCKING` et le taux de passage `P1_CORE`.
 - Lighthouse : score performance mobile ≥ 90.
 - Audit a11y (WCAG AA) + SEO (OG, robots.txt, sitemap).
 

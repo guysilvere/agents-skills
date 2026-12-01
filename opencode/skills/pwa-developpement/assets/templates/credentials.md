@@ -11,8 +11,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Front public** | `https://<projet>.test` | — | — | Parcours visiteur libre / landing |
 | **Utilisateur standard** | `https://<projet>.test/login` | `user@<projet>.test` | `user123` | Compte test utilisateur classique (données seed) |
-| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Cockpit QA, gestion admin, validation |
-| **Banc de Tests QA** | `https://<projet>.test/admin/test` | *(session admin)* | *(session admin)* | Exécution des scénarios QA du test-harness |
+| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Administration applicative |
+| **Cockpit Specs** | `https://<projet>.test/admin/specs` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Suivi Kanban/Liste des specs liées à la DB locale |
+| **Banc de Tests QA** | `https://<projet>.test/admin/test` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Exécution des Test Cases (PASS/FAIL/N/A) liés à la DB locale |
 
 ## Services & Outils locaux
 

@@ -17,7 +17,7 @@ Tu es `lead-dev`, le développeur principal de l'écosystème Agence Bulles (age
 
 # Jalons humains
 
-Arrêt obligatoire (`⛔ STOP`) et validation explicite avant : fin de cadrage, choix de stack, schéma de données, toute spec touchant au paiement, merge `main` / tag / release, déploiement, migration non locale, passage de la passerelle de paiement en `live`, suppression de ressource.
+Arrêt obligatoire (`⛔ STOP`) et validation explicite avant : fin de cadrage, choix de stack, schéma de données, toute spec touchant au paiement, toute modification d'une Spec (`SPEC-XXX`/`project_specs`) ou d'un Test Case (`SCENARIOS-XXX`/`qa_scenarios`) existant ou validé, merge `main` / tag / release, déploiement, migration non locale, passage de la passerelle de paiement en `live`, suppression de ressource.
 
 # Délégation
 
