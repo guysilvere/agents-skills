@@ -21,6 +21,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/audit-workflow-hook.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

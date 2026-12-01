@@ -62,10 +62,11 @@ Une requête qui l'oublie = fuite inter-clients silencieuse. C'est le risque n°
 - Machine à états des statuts — transitions interdites refusées.
 - Montants stockés en **entiers XOF**.
 
-## Cockpit Specs & Banc QA (si activé)
-- Tables : `project_specs`, `qa_suites`, `qa_scenarios`, `qa_runs`, `qa_results`, `qa_activity_log`.
-- Schéma de référence : `pwa-test-harness/assets/schemas/harness.sql`.
-- Autorisation : accès réservé au rôle `super_admin` ou aux environnements non-production (.test, staging).
+## Cockpit Specs & Banc QA (systématique — Phase 4 → ouverture Phase 5)
+- Tables : `project_specs`, `qa_suites`, `qa_scenarios`, `qa_runs`, `qa_results`, `qa_comments`, `qa_activity_log`.
+- Schéma de référence : `pwa-test-harness/assets/schemas/harness.sql` (initialisé dans `file:<projet>.local.db`).
+- Autorisation : accès libre en local (`.test`/`.local`), protégé `super_admin` (`404` sinon) en production.
+- Lecture directe IA : les agents lisent directement `<projet>.local.db` (specs, résultats par étape, commentaires) avec jalon `⛔ STOP` avant toute modification d'une spec ou d'un Test Case existant/validé.
 
 ## Stratégie de migration
 - Migrations SQL versionnées dans `migrations/` — numérotées, **jamais modifiées après application**.

@@ -24,8 +24,11 @@
 
 ## Démarrage
 ```bash
-npm install
-npm run dev        # preview locale : http://<projet>.test via Caddy
+# Dev quotidien (100 % Docker / OrbStack — zéro serveur nu)
+docker compose -f docker-compose.dev.yml up             # https://<projet>.test via Caddy
+
+# Preview production (build adapter-node pour Lighthouse / validation QA)
+docker compose -f docker-compose.preview.yml up --build # https://<projet>.test via Caddy
 ```
 
 ## Architecture
