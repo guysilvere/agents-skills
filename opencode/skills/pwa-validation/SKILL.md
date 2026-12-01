@@ -44,8 +44,9 @@ mon-projet.test, mon-projet.local, mon-projet.localhost {
 | :--- | :--- | :--- | :--- | :--- |
 | **Front public** | `https://<projet>.test` | — | — | Parcours visiteur / public |
 | **Utilisateur standard** | `https://<projet>.test/login` | `user@<projet>.test` | `user123` | Compte de test avec seed |
-| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Cockpit QA, Harness, Admin |
-| **Banc QA direct** | `https://<projet>.test/admin/test` | *(session admin)* | *(session admin)* | Exécution des scénarios QA |
+| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Administration applicative |
+| **Cockpit Specs** | `https://<projet>.test/admin/specs` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Suivi Kanban/Liste des specs |
+| **Banc QA direct** | `https://<projet>.test/admin/test` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Exécution des Test Cases QA |
 
 - *Sécurité* : `docs/credentials.md` est un **fichier local uniquement, obligatoirement exclu du versioning Git (`.gitignore`) et JAMAIS commité**. Ces identifiants concernent exclusivement des comptes de dev/test locaux factices. Aucun secret de production ne doit jamais être affiché.
 
@@ -59,8 +60,8 @@ mon-projet.test, mon-projet.local, mon-projet.localhost {
 2. **Typecheck** : `npm run typecheck` (TS) + `mypy .` / `pyright` (Python si configuré)
 3. **Tests unitaires** : `npm test` + `pytest` (si micro-services Python) — écrits par `lead-dev` / `integrations`, pas par `ops-quality`
 4. **Build** : `npm run build` sans erreur ni warning bloquant
-5. **Preview** : servir le **build de production** (`npm run preview`) via Caddy en **`https://mon-projet.test`** — jamais `localhost`, jamais le serveur de dev (scores non représentatifs).
-6. **Banc QA & Validation Scénarios Agile (`docs/tests/SCENARIOS-XXX-*.md`)** : vérifier que les scénarios Agile de la spec sont synchronisés et exécutés sur `https://mon-projet.test/admin/test` (ou `/test`) + Playwright. Exiger **`100 %` des `P0_BLOCKING`** au vert (`passed`) et rapporter le ratio `P0`/`P1` passés/total ; consigner tout échec en base (`failed`) et ouvrir une Issue GitHub si bloquant.
+5. **Preview (100 % Docker/OrbStack)** : servir le **build de production** (`docker compose -f docker-compose.preview.yml up --build` ou `--profile preview`, build `adapter-node` en conteneur — zéro serveur nu sur l'hôte) via Caddy en **`https://mon-projet.test`** — jamais `localhost`, jamais le serveur de dev (scores non représentatifs).
+6. **Banc QA & Validation Test Cases (`docs/tests/SCENARIOS-XXX-*.md` + `<projet>.local.db`)** : lire directement `<projet>.local.db` (`qa_scenarios`, `qa_results.steps_results_json`, `qa_comments`) et vérifier sur `https://mon-projet.test/admin/test` + Playwright. Exiger **`100 %` des `P0_BLOCKING`** au vert (`PASS`, hors étapes `NOT APPLICABLE` justifiées) et rapporter le ratio `P0`/`P1` passés/total ; consigner tout `FAIL` en base et ouvrir une Issue GitHub si bloquant.
 7. **Tests E2E** : `playwright-cli` — parcours réels (auth, paiement, CRUD, hors-ligne), screenshots succès/échec. Checklist : `assets/checklists/e2e.md`
 8. **Audit design automatisé** : `impeccable detect <src>` — 59 règles déterministes anti-slop ; sortie `--json` CI-friendly. **Épingler en devDependency** (`npm i -D impeccable`) — pas de `npx` à la volée sur un paquet non épinglé.
    - Si la landing utilise `scroll-craft` : exécuter `shoot.mjs --url https://mon-projet.test` (desktop, mobile `390×844`, `reduced-motion`) pour vérifier *dead scroll*, *cues*, contraste sur vidéo et générer `sheet.png`.
