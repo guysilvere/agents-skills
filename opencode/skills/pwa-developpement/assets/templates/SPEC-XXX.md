@@ -1,8 +1,9 @@
 # [SPEC-XXX] [Nom de la fonctionnalité]
 
-> **Statut** : DRAFT / APPROVED / IN_PROGRESS / DONE
+> **Statut** : DRAFT / APPROVED / IN_PROGRESS / TESTING / DONE
 > **Phase Roadmap** : [Phase 0–10 — voir WORKFLOW.md]
 > **Agent(s)** : `lead-dev` → `ops-quality` → `integrations` (si paiements/intégrations)
+> **Cockpit & Tests liés** : `/admin/specs` · `docs/tests/SCENARIOS-XXX-<nom>.md` (`/test-plan SPEC-XXX`) → `/admin/test`
 
 ---
 
@@ -69,8 +70,8 @@ En tant que **[Rôle]**, je veux **[action]**, afin de **[valeur]**.
 
 ## 6. Fichiers impactés
 - `src/lib/server/...` [NEW/MODIFY]
-- `backoffice/src/components/...` [NEW/MODIFY]
-- `backoffice/src/services/...` [NEW/MODIFY]
+- `src/routes/...` [NEW/MODIFY]
+- `src/lib/components/...` [NEW/MODIFY]
 
 ## 7. Tâches d'exécution
 - [ ] **T1** — Backend/schéma (REQ-01)

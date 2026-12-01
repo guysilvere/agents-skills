@@ -1,7 +1,7 @@
 # Description de PR
 
 ## Contexte
-<Pourquoi cette PR existe — problème résolu, lien éventuel vers SPEC-XXX>
+<Pourquoi cette PR existe — problème résolu, lien vers SPEC-XXX et/ou `Closes #<id>` si bug>
 
 ## Changements
 - [ ] [changement 1]
@@ -13,10 +13,10 @@
 
 ## Tests effectués
 - [ ] Lint / typecheck
-- [ ] Tests unitaires
-- [ ] Build
+- [ ] Tests unitaires & intégration
+- [ ] Test Cases Agile (`docs/tests/SCENARIOS-XXX` + `/admin/test` : `100 %` `P0_BLOCKING` en `PASS`, `N/A` justifiés)
+- [ ] Build & Preview Docker (`docker-compose.preview.yml` via `https://<projet>.test`)
 - [ ] Lighthouse / PWA (si UI)
-- [ ] Manuel (domaine Caddy .test)
 
 ## Checklist
 - [ ] CHANGELOG.md mis à jour

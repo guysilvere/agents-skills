@@ -9,9 +9,11 @@
 | AGENTS.md | Racine | Ce fichier — index, règles, contraintes |
 | CADRAGE.md | docs/CADRAGE.md | Personas, KPIs, monétisation, scope MVP |
 | BLUEPRINT.md | docs/BLUEPRINT.md | Stack, flux de données, routes API, webhooks, jobs |
+| THREAT_MODEL.md | docs/THREAT_MODEL.md | Modélisation des menaces STRIDE & surface d'attaque |
 | DATABASE.md | docs/DATABASE.md | Schéma, règles d'accès, migrations |
 | DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM.md | Tokens CSS, palette, layout signature PWA |
-| SPEC-XXX.md | docs/specs/SPEC-XXX.md | Spec unitaire par fonctionnalité |
+| SPEC-XXX.md | docs/specs/SPEC-XXX.md | Spec unitaire par fonctionnalité (synchro `/admin/specs`) |
+| SCENARIOS-XXX.md | docs/tests/SCENARIOS-XXX.md | Test Cases Agile tabulaires (synchro `/admin/test`) |
 | ADR-NNNN.md | docs/adr/ | Décisions d'architecture — immuables, une par décision structurelle |
 | ROADMAP.md | Racine | Jalons court/moyen/long terme |
 | README.md | Racine | Build, setup Caddy local, variables, lancement |
@@ -25,7 +27,8 @@
 - PORT=`<port_reserve_issu_de_PROJECTS_REGISTRY.md>`
 - CADDY_URL=`https://<projet>.test` (alias `https://<projet>.local`)
 - HOSTS_MAPPING=`127.0.0.1 <projet>.test <projet>.local` (inscription obligatoire dans /etc/hosts)
-- DEV_CMD=`docker compose -f docker-compose.dev.yml up`  # Toujours via Docker et OrbStack
+- DEV_CMD=`docker compose -f docker-compose.dev.yml up`  # Dev quotidien via Docker et OrbStack
+- PREVIEW_CMD=`docker compose -f docker-compose.preview.yml up --build`  # Build prod (adapter-node) pour Lighthouse / ops-quality
 - HEALTH_CHECK=`curl -s -o /dev/null -w "%{http_code}" http://localhost:<PORT>`
 - KILL_CMD=`lsof -ti :<PORT> | xargs kill -9 2>/dev/null; echo "Port <PORT> freed"`
 - LOCAL_DB=`<projet>.local.db`
@@ -37,7 +40,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Front public** | `https://<projet>.test` | — | — | Parcours libre visiteur |
 | **Utilisateur standard** | `https://<projet>.test/login` | `user@<projet>.test` | `user123` | Compte de test avec données seed |
-| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Cockpit QA, Harness, Admin |
+| **Super Admin / QA** | `https://<projet>.test/admin` | `admin@<projet>.test` | `admin123` | Administration applicative |
+| **Cockpit Specs** | `https://<projet>.test/admin/specs` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Suivi Kanban/Liste des specs liées à `<projet>.local.db` |
+| **Banc de Tests QA** | `https://<projet>.test/admin/test` | *(accès libre local `.test`)* | *(Super Admin en prod)* | Exécution des Test Cases (PASS/FAIL/N/A) liés à `<projet>.local.db` |
 
 ## Règle de chargement sélectif
 - Ne lire QUE le fichier `.md` requis pour la tâche en cours.
@@ -61,7 +66,7 @@
 ## CI & jalons humains
 - CI : `.github/workflows/ci.yml` — secrets → lint → typecheck → tests → audit → build, sur chaque PR.
 - Merge `main` **uniquement via PR** (CI verte + validation humaine) — jamais de merge local.
-- ⛔ **STOP — validation humaine requise** avant : merge `main` / tag / release · déploiement staging et prod · migration non locale · appel à une API de paiement hors sandbox · suppression de ressource.
+- ⛔ **STOP — validation humaine requise** avant : toute modification IA d'une Spec (`SPEC-XXX`/`project_specs`) ou d'un Test Case (`SCENARIOS-XXX`/`qa_scenarios`) existant ou validé · merge `main` / tag / release · déploiement staging et prod · migration non locale · appel à une API de paiement hors sandbox · suppression de ressource.
 
 ## Interdictions strictes
 - ❌ Aucun emoji dans l'interface (sauf demande explicite)

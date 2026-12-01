@@ -1,0 +1,58 @@
+name: Audit Workflow & Documentation
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    # Contrôle autonome hebdomadaire (lundi 08h00 UTC)
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  workflow-audit:
+    name: Conformité documentation & ordre des phases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout projet
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Récupérer audit-workflow.mjs (référence Agence Bulles)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/guysilvere/agents-skills/main/scripts/audit-workflow.mjs -o /tmp/audit-workflow.mjs
+
+      - name: Exécuter l'audit déterministe (0 token)
+        id: audit
+        continue-on-error: true
+        run: |
+          node /tmp/audit-workflow.mjs . > /tmp/audit-report.md
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          cat /tmp/audit-report.md
+
+      - name: Commenter la PR si anomalie détectée
+        if: github.event_name == 'pull_request' && steps.audit.outputs.exit_code != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/audit-report.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `${body}\n\n> Généré automatiquement par \`audit-workflow.mjs\` (ops-quality).`
+            });
+
+      - name: Échouer sur bloquant
+        if: steps.audit.outputs.exit_code == '2'
+        run: exit 2

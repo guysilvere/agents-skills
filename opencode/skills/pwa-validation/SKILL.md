@@ -97,7 +97,12 @@ mon-projet.test, mon-projet.local, mon-projet.localhost {
 - Lint + typecheck OK · tests OK · build OK · PWA installable · hors-ligne OK · cibles tactiles ≥ 44px · contraste ≥ 4.5:1 · pas de scroll horizontal · aucun secret dans le code
 - Checklist : `assets/checklists/pre-commit.md`
 
-## 7. Verdict
+## 7. Audit périodique du workflow (`/audit-workflow`)
+- Contrôle déterministe (0 token) de la présence documentaire et de l'ordre des phases 0 → 10 via `node ~/Projets/agents-skills/scripts/audit-workflow.mjs .` :
+  - **Local** : déclenché automatiquement par le hook `Stop` à cooldown (`hooks/audit-workflow-hook.mjs`, max 1× / 4h, silencieux si conforme).
+  - **CI GitHub** : copier `assets/configs/workflow-audit.yml` dans `.github/workflows/workflow-audit.yml` (PR vers `main` + cron hebdomadaire).
+
+## 8. Verdict
 - ✅ **Prêt à commiter** → cycle Git (branche testing, commit conventionnel, tag, release) via ops-quality.
 - ⚠️ **Corrections requises** → lister les points bloquants priorisés, retourner à `lead-dev` (ne pas corriger soi-même).
 - ⛔ **Blocage sécurité** → ne pas commiter, ne pas tagger/release tant que levé.
