@@ -105,6 +105,16 @@
       "ag": {}
     },
     {
+      "name": "dynadot",
+      "transport": "remote",
+      "url": "https://mcp.dynadot.com/mcp",
+      "enabled": true,
+      "auth": "oauth",
+      "note": "Gestion des domaines Dynadot — OAuth 2.0/2.1 (aucun jeton statique). Prérequis : activer API + MCP dans le compte Dynadot (Tools > API, puis attendre 5-10 min). Authentification interactive une seule fois par outil : Claude `claude mcp login dynadot`, OpenCode `opencode mcp auth dynadot`, Antigravity Settings > Customizations > Authenticate.",
+      "oc": {},
+      "ag": {}
+    },
+    {
       "name": "turso-brvm-radar-test",
       "transport": "local",
       "command": "npx",
