@@ -19,7 +19,7 @@
 ## Impact
 
 - **Breaking ?** oui / non — *détail*
-- **Cibles affectées** : OpenCode · Antigravity · Claude
+- **Cibles affectées** : OpenCode · Antigravity
 - **Resynchronisation requise ?** oui / non
 
 ## Vérifications

@@ -2,7 +2,7 @@
 name: pwa-developpement
 description: Développement de code PWA Agence Bulles — scaffolding, structure de projet, AGENTS.md, SPEC-XXX, DATABASE.md, README.md, conventions de branche, refactoring, cleanup et bonnes pratiques par langage (HTML, CSS, JS, TS, Python, JSON). Charger pour toute phase de construction ou de nettoyage de code.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: developpement

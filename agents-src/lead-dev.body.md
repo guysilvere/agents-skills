@@ -34,7 +34,4 @@ Arrêt obligatoire (`⛔ STOP`) et validation explicite avant : fin de cadrage, 
 - Nommage : nom du service pour un jeton **global** (`github`, `brevo`, `coolify`, `paiement`) ; `turso-<projet>-<env>` pour un jeton **par projet**.
 - `chmod 600` sur le fichier, `700` sur le dossier. Jamais de jeton dans un dépôt, un `.env.example`, un log ou un commentaire.
 - Ne pas confondre jeton d'agent et secret **applicatif** (clés d'un projet → variables d'environnement Coolify / `.env.local`).
-<!-- only:claude -->
-- Pour Claude Code, ces jetons sont exposés en variables d'environnement via `scripts/export-mcp-tokens.sh` (jamais lus directement depuis les fichiers par Claude).
-<!-- /only -->
 - Inventaire, pièges de maintenance et procédures de rotation : `~/.config/opencode/.tokens/README.md`. Détail des règles : `~/.config/opencode/WORKFLOW.md`.

@@ -2,7 +2,7 @@
 name: design-3d
 description: Creation de visuels 3D proceduraux Three.js a partir d'une image de reference (objets animes, heros proceduraux sans meshes lourds). Utiliser exclusivement quand une scene ou un composant 3D Three.js est demande. Ne pas utiliser pour la conception UI standard (voir design-pwa-system) ni pour le scrollytelling pur (voir scroll-craft).
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: design

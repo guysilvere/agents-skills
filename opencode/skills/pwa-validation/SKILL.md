@@ -2,7 +2,7 @@
 name: pwa-validation
 description: Validation complete d'une PWA avant commit et deploiement (tests locaux via Caddy https, lint, typecheck, tests unitaires, build, Lighthouse, a11y, securite, checklist pre-commit). Utiliser avant chaque livraison Git ou release (via ops-quality). Pour le cockpit interactif de developpement et suivi des specs, voir pwa-test-harness.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: ops-quality
   domain: validation

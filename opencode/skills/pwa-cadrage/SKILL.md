@@ -2,7 +2,7 @@
 name: pwa-cadrage
 description: Cadrage complet d'un projet PWA Agence Bulles — définition du problème, stress-test de l'idée, naming, blueprint, stack, monétisation, copywriting landing et feuille de route. Charger au démarrage de tout nouveau projet (phase 0–1 du workflow) ou avant une refonte majeure.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: planification

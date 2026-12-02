@@ -806,7 +806,7 @@
     </div>
 
     <footer>
-      <span>Source canonique : <code>opencode/WORKFLOW.md</code> · Synchronisé sur OpenCode, Antigravity et Claude Code</span>
+      <span>Source canonique : <code>opencode/WORKFLOW.md</code> · Synchronisé sur OpenCode et Antigravity</span>
       <span>Environnement local : Docker OrbStack + Caddy <code>.test</code> + SQLite <code>file:&lt;projet&gt;.local.db</code> + <code>docs/credentials.md</code> (gitignoré)</span>
     </footer>
   </div>
@@ -1233,7 +1233,7 @@
         }).join('');
 
         s3Title.textContent = 'Emplacement canonique';
-        s3Body.innerHTML = `<li><code>opencode/skills/${s.name}/SKILL.md</code></li><li>Synchronisée vers OpenCode, Antigravity et Claude Code via <code>sync-skills.sh</code>.</li>`;
+        s3Body.innerHTML = `<li><code>opencode/skills/${s.name}/SKILL.md</code></li><li>Synchronisée vers OpenCode et Antigravity via <code>sync-skills.sh</code>.</li>`;
       } else if (focus.type === 'phase') {
         const p = PHASES.find((x) => x.id === focus.id);
         const relSkills = SKILLS.filter((s) => s.phases.includes(p.id));

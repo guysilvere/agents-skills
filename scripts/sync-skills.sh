@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # sync-skills.sh — Synchronise l'écosystème IA Agence Bulles depuis GitHub
-#                 vers OpenCode (~/.config/opencode/), Antigravity (~/.gemini/)
-#                 et Claude Code (~/.claude/)
+#                 vers OpenCode (~/.config/opencode/) et Antigravity (~/.gemini/)
 #
 # Source de vérité : https://github.com/guysilvere/agents-skills
 # Usage :
@@ -11,7 +10,6 @@
 #   ./sync-skills.sh --dry-run       # prévisualiser sans rien modifier
 #   ./sync-skills.sh --opencode-only # ne toucher qu'à ~/.config/opencode
 #   ./sync-skills.sh --antigravity-only # ne toucher qu'à ~/.gemini
-#   ./sync-skills.sh --claude-only   # ne toucher qu'à ~/.claude
 #   ./sync-skills.sh --mcp-only      # ne synchroniser que les serveurs MCP (aucune purge skills/agents)
 #   ./sync-skills.sh --mcp-server=NOM # ne synchroniser que ce serveur MCP (implique --mcp-only)
 #   ./sync-skills.sh --no-backup     # désactiver le backup (déconseillé)
@@ -30,21 +28,19 @@ BACKUP_ROOT="${HOME}/.config/opencode-backups"
 DRY_RUN=0
 DO_OPENCODE=1
 DO_ANTIGRAVITY=1
-DO_CLAUDE=1
 DO_BACKUP=1
 USE_LOCAL=0
 MCP_ONLY=0
 MCP_SERVER=""
 
 usage() {
-  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
   echo ""
   echo "Options :"
   echo "  --local            Utilise le dossier local courant au lieu du clone git distant"
   echo "  --dry-run          Affiche les actions sans rien modifier"
   echo "  --opencode-only    Ne traite que OpenCode (~/.config/opencode)"
   echo "  --antigravity-only Ne traite que Antigravity (~/.gemini)"
-  echo "  --claude-only      Ne traite que Claude Code (~/.claude)"
   echo "  --mcp-only         Ne synchronise que les serveurs MCP (pas de purge skills/agents/commandes)"
   echo "  --mcp-server=NOM   Ne synchronise que ce serveur MCP (implique --mcp-only)"
   echo "  --no-backup        Désactive le backup préalable (déconseillé)"
@@ -58,9 +54,8 @@ for arg in "$@"; do
   case "$arg" in
     --local) USE_LOCAL=1 ;;
     --dry-run) DRY_RUN=1 ;;
-    --opencode-only) DO_ANTIGRAVITY=0; DO_CLAUDE=0 ;;
-    --antigravity-only) DO_OPENCODE=0; DO_CLAUDE=0 ;;
-    --claude-only) DO_OPENCODE=0; DO_ANTIGRAVITY=0 ;;
+    --opencode-only) DO_ANTIGRAVITY=0 ;;
+    --antigravity-only) DO_OPENCODE=0 ;;
     --mcp-only) MCP_ONLY=1 ;;
     --mcp-server=*) MCP_ONLY=1; MCP_SERVER="${arg#--mcp-server=}" ;;
     --no-backup) DO_BACKUP=0 ;;
@@ -104,9 +99,6 @@ SRC_COMMANDS="${BASE_SRC}/opencode/commands"
 SRC_WORKFLOWS="${BASE_SRC}/antigravity/workflows"
 SRC_AG_AGENTS="${BASE_SRC}/antigravity/agents"
 SRC_AG_RULES="${BASE_SRC}/antigravity/GEMINI.md"
-SRC_CL_AGENTS="${BASE_SRC}/claude/agents"
-SRC_HOOKS="${BASE_SRC}/hooks"
-SRC_CL_HOOKS_FRAG="${BASE_SRC}/claude/hooks.fragment.json"
 SRC_MCP="${BASE_SRC}/opencode/mcp.servers.json"
 SRC_WORKFLOW_MD="${BASE_SRC}/opencode/WORKFLOW.md"
 
@@ -122,10 +114,6 @@ AG_WORKFLOWS="${HOME}/.gemini/workflows"
 AG_MCP="${HOME}/.gemini/config/mcp_config.json"
 AG_RULES="${HOME}/.gemini/GEMINI.md"
 AG_CLI_PLUGIN="${HOME}/.gemini/antigravity-cli/plugins/agence-bulles"
-CL_SKILLS="${HOME}/.claude/skills"
-CL_AGENTS="${HOME}/.claude/agents"
-CL_HOOKS="${HOME}/.claude/hooks"
-CL_SETTINGS="${HOME}/.claude/settings.json"
 
 # Tokens locaux (jamais commités)
 TOKENS_DIR="${HOME}/.config/opencode/.tokens"
@@ -256,83 +244,6 @@ print(json.dumps(out, ensure_ascii=False, indent=2))
 PY
 }
 
-# Claude Code n'a pas de syntaxe {file:...} : les secrets doivent venir de vraies
-# variables d'env, résolues par Claude lui-même à l'exécution (${VAR}). On ne
-# génère donc pas un fichier de config ici, mais une liste de commandes
-# `claude mcp add-json ... --scope user` (interface officielle et sûre plutôt
-# que d'éditer ~/.claude.json à la main). Les valeurs ${MCP_..._TOKEN} restent
-# littérales dans le JSON — c'est `scripts/export-mcp-tokens.sh` (sourcé dans
-# le shell rc) qui les peuple avant que `claude` ne démarre un serveur MCP.
-# Sortie : une ligne TSV par serveur — name<TAB>enabled(0/1)<TAB>oauth(0/1)<TAB>json-en-base64
-resolve_mcp_claude() {
-  python3 - "$SRC_MCP" <<'PY'
-import base64, json, re, sys
-
-def token_var(tok):
-    return "MCP_" + re.sub(r"[^A-Za-z0-9]+", "_", tok).upper() + "_TOKEN"
-
-def to_placeholder(m):
-    return "${%s}" % token_var(m.group(1))
-
-src = sys.argv[1]
-data = json.load(open(src))
-
-for s in data["servers"]:
-    name = s["name"]
-    enabled = s.get("enabled", True)
-    entry = {}
-    if enabled:
-        if s["transport"] == "local":
-            entry["type"] = "stdio"
-            entry["command"] = s["command"]
-            entry["args"] = [re.sub(r"\{\{TOKEN:([^}]+)\}\}", to_placeholder, a) for a in s.get("args", [])]
-            if s.get("environment"):
-                entry["env"] = {k: re.sub(r"\{\{TOKEN:([^}]+)\}\}", to_placeholder, v) for k, v in s["environment"].items()}
-        else:
-            entry["type"] = "http"
-            entry["url"] = s["url"]
-        if s.get("headers"):
-            entry["headers"] = {k: re.sub(r"\{\{TOKEN:([^}]+)\}\}", to_placeholder, v) for k, v in s["headers"].items()}
-    b64 = base64.b64encode(json.dumps(entry, ensure_ascii=False).encode()).decode() if enabled else ""
-    print("%s\t%s\t%s\t%s" % (name, "1" if enabled else "0", "1" if s.get("auth") == "oauth" else "0", b64))
-PY
-}
-
-# Applique resolve_mcp_claude() via `claude mcp add-json --scope user` (idempotent : remove puis add)
-sync_claude_mcp() {
-  if ! command -v claude >/dev/null 2>&1; then
-    warn "commande 'claude' introuvable dans le PATH — MCP Claude Code ignoré"
-    return 0
-  fi
-  local name enabled oauth b64 json_line
-  while IFS=$'\t' read -r name enabled oauth b64; do
-    [[ -z "$name" ]] && continue
-    if [[ "$enabled" == "1" ]]; then
-      json_line="$(printf '%s' "$b64" | base64 -d)"
-      # Serveur OAuth : un remove effacerait les identifiants — on n'enregistre que s'il est absent
-      if [[ "$oauth" == "1" ]] && claude mcp get "$name" >/dev/null 2>&1; then
-        log "MCP Claude : ${name} (OAuth) déjà enregistré — conservé tel quel (login : claude mcp login ${name})"
-        continue
-      fi
-      if (( DRY_RUN )); then
-        log "[dry-run] claude mcp add-json ${name} (scope user) : ${json_line}"
-      else
-        claude mcp remove "$name" -s user >/dev/null 2>&1 || true
-        if claude mcp add-json "$name" "$json_line" -s user >/dev/null 2>&1; then
-          ok "MCP Claude : ${name} enregistré (scope user)"
-        else
-          warn "MCP Claude : échec d'enregistrement de ${name}"
-        fi
-      fi
-    else
-      if (( DRY_RUN )); then
-        log "[dry-run] claude mcp remove ${name} (scope user) — désactivé côté source"
-      else
-        claude mcp remove "$name" -s user >/dev/null 2>&1 || true
-      fi
-    fi
-  done < <(resolve_mcp_claude)
-}
 
 # Fusionne la clé "mcp" générée dans opencode.jsonc existant (préserve les MCP existants comme turso)
 merge_oc_mcp() {
@@ -397,15 +308,6 @@ if (( DO_BACKUP )) && (( ! DRY_RUN )); then
     [[ -f "$AG_RULES" ]] && cp "$AG_RULES" "$BACKUP_DIR/antigravity-GEMINI.md" 2>/dev/null || true
     [[ -f "$AG_MCP" ]] && cp -R "$AG_MCP" "$BACKUP_DIR/antigravity-mcp_config.json" 2>/dev/null || true
     [[ -d "$AG_CLI_PLUGIN" ]] && cp -R "$AG_CLI_PLUGIN" "$BACKUP_DIR/antigravity-cli-plugin-agence-bulles" 2>/dev/null || true
-  fi
-  if (( DO_CLAUDE )); then
-    [[ -d "$CL_SKILLS" ]] && cp -R "$CL_SKILLS" "$BACKUP_DIR/claude-skills" 2>/dev/null || true
-    [[ -d "$CL_AGENTS" ]] && cp -R "$CL_AGENTS" "$BACKUP_DIR/claude-agents" 2>/dev/null || true
-    [[ -d "$CL_HOOKS" ]] && cp -R "$CL_HOOKS" "$BACKUP_DIR/claude-hooks" 2>/dev/null || true
-    [[ -f "$CL_SETTINGS" ]] && cp "$CL_SETTINGS" "$BACKUP_DIR/claude-settings.json" 2>/dev/null || true
-    if command -v claude >/dev/null 2>&1; then
-      claude mcp list > "$BACKUP_DIR/claude-mcp-list.txt" 2>/dev/null || true
-    fi
   fi
   log "Backup : $BACKUP_DIR"
 elif (( DRY_RUN )); then
@@ -506,49 +408,6 @@ if (( DO_ANTIGRAVITY )); then
 EOF
       ok "Manifest Antigravity CLI : plugin.json à jour"
     fi
-  fi
-fi
-
-if (( DO_CLAUDE )); then
-  log "── Claude Code ──────────────────────────────────────"
-  purge_and_copy "$SRC_SKILLS"    "$CL_SKILLS" "Skills Claude Code (${COUNT_SKILLS})"
-  purge_and_copy "$SRC_CL_AGENTS" "$CL_AGENTS" "Agents Claude Code (${COUNT_AGENTS})"
-
-  # Déploiement des hooks déterministes (SPEC-009)
-  if (( ! MCP_ONLY )) && [[ -d "$SRC_HOOKS" ]]; then
-    mkdir -p "$CL_HOOKS"
-    cp -R "$SRC_HOOKS"/* "$CL_HOOKS"/
-    chmod +x "$CL_HOOKS"/*.mjs 2>/dev/null || true
-    ok "Hooks Claude Code synchronisés → $CL_HOOKS"
-
-    if [[ -f "$SRC_CL_HOOKS_FRAG" && -f "$CL_SETTINGS" ]]; then
-      if (( DRY_RUN )); then
-        log "[dry-run] Fusion des hooks dans $CL_SETTINGS"
-      else
-        python3 - <<PY
-import json
-with open("$CL_SETTINGS", "r") as f:
-    settings = json.load(f)
-with open("$SRC_CL_HOOKS_FRAG", "r") as f:
-    frag = json.load(f)
-
-if "hooks" not in settings:
-    settings["hooks"] = {}
-settings["hooks"].update(frag.get("hooks", {}))
-
-with open("$CL_SETTINGS", "w") as f:
-    json.dump(settings, f, indent=2, ensure_ascii=False)
-print("Hooks fusionnés avec succès dans $CL_SETTINGS")
-PY
-        ok "Hooks enregistrés dans ~/.claude/settings.json"
-      fi
-    fi
-  fi
-
-  if [[ -f "$SRC_MCP" ]]; then
-    sync_claude_mcp
-  else
-    warn "Source MCP absente : $SRC_MCP — ignorée"
   fi
 fi
 

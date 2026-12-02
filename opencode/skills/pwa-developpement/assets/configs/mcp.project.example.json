@@ -1,5 +1,5 @@
 {
-  "$comment": "Template de configuration MCP par projet — à placer à la racine du projet sous .mcp.json (Claude Code / OpenCode) ou .agents/mcp_config.json (Antigravity). NE JAMAIS COMMITTER DE SECRET EN CLAIR. En dev local usuel, utiliser exclusivement file:<projet>.local.db sans MCP.",
+  "$comment": "Template de configuration MCP par projet — à placer à la racine du projet sous .mcp.json (OpenCode) ou .agents/mcp_config.json (Antigravity). NE JAMAIS COMMITTER DE SECRET EN CLAIR. En dev local usuel, utiliser exclusivement file:<projet>.local.db sans MCP.",
   "mcpServers": {
     "turso-prod": {
       "command": "npx",

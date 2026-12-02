@@ -1,18 +1,17 @@
-# agents-skills — Écosystème IA Agence Bulles (OpenCode + Antigravity + Claude Code)
+# agents-skills — Écosystème IA Agence Bulles (OpenCode + Antigravity)
 
 > Source de vérité du setup IA de l'agence : agents, skills, assets, commandes, workflows et documentation.
-> Synchronise automatiquement vers 🟦 OpenCode (`~/.config/opencode/`), 🟩 Antigravity Desktop (`~/.gemini/`), 🟩 Antigravity CLI (`~/.gemini/antigravity-cli/`) et 🟪 Claude Code (`~/.claude/`).
+> Synchronise automatiquement vers 🟦 OpenCode (`~/.config/opencode/`), 🟩 Antigravity Desktop (`~/.gemini/`) et 🟩 Antigravity CLI (`~/.gemini/antigravity-cli/`).
 
 ## Contenu
 
 | Élément | Emplacement | Description |
 |---------|-------------|-------------|
-| Source agents | `agents-src/` | 3 corps canoniques + frontmatters par outil (source unique des 9 agents) |
+| Source agents | `agents-src/` | 3 corps canoniques + frontmatters par outil (source unique des 6 agents) |
 | Agents | `opencode/agents/` | `lead-dev` (primary) + `ops-quality`, `integrations` (subagents) — format OpenCode (générés) |
 | Agents AG | `antigravity/agents/` | Les 3 mêmes rôles — format Antigravity (générés) |
-| Agents Claude | `claude/agents/` | Les 3 mêmes rôles — format subagent Claude Code (générés) |
 | Règles AG | `antigravity/GEMINI.md` | Règles globales Antigravity Desktop & CLI (source de vérité) |
-| Skills | `opencode/skills/` | 16 skills versionnées (assets séparés 🟦/🟩/⚪), réutilisées telles quelles par Claude Code |
+| Skills | `opencode/skills/` | 16 skills versionnées (assets séparés 🟦/🟩) |
 | Assets | `opencode/assets/` | Templates, scripts, checklists, configs par skill |
 | Commandes | `opencode/commands/` | 12 commandes slash OpenCode (dont `/adr`, `/threat-model` et `/agents-skills-update`) |
 | Workflows AG | `antigravity/workflows/` | 12 workflows Antigravity équivalents |
@@ -56,7 +55,7 @@
 - `shared-git-conventions` — git, SemVer, releases
 - `shared-graft` — indexation du code par graft (@nanonets/graft)
 - `shared-eco-tokens` — arbitrage de modèles et optimisation de coût (à la demande)
-- `agents-skills-admin` — administration des outils IA (OpenCode, Antigravity, Claude Code) et mise à jour des agents/skills via agents-src
+- `agents-skills-admin` — administration des outils IA (OpenCode, Antigravity) et mise à jour des agents/skills via agents-src
 
 ## Installation & mise à jour
 
@@ -64,45 +63,42 @@
 # 1. Cloner ce repo
 git clone git@github.com:guysilvere/agents-skills.git ~/agents-skills
 
-# 2. Synchroniser skills/agents/commandes/workflows vers OpenCode + Antigravity + Claude Code
+# 2. Synchroniser skills/agents/commandes/workflows vers OpenCode + Antigravity
 ~/agents-skills/scripts/sync-skills.sh --dry-run   # prévisualiser
 ~/agents-skills/scripts/sync-skills.sh             # appliquer (depuis remote)
 ~/agents-skills/scripts/sync-skills.sh --local     # appliquer (depuis workspace local)
 
-# 3. (Claude Code uniquement) Exposer les jetons MCP en variables d'env — à ajouter dans ~/.zshrc
-source ~/agents-skills/scripts/export-mcp-tokens.sh
 ```
 
 Le script :
 - Clone/pull le repo depuis GitHub (source de vérité) ou utilise `--local`.
 - **Backup** les dossiers cibles existants (`~/.config/opencode-backups/bak/<date>/`).
-- **Supprime** les anciens agents/skills/commandes/workflows des trois outils.
+- **Supprime** les anciens agents/skills/commandes/workflows des deux outils.
 - **Copie** les nouveaux fichiers à jour.
-- **Génère et fusionne** les configurations MCP OpenCode/Antigravity (sans secrets exposés) et enregistre les serveurs MCP Claude Code via `claude mcp add-json --scope user`.
-- Options : `--local`, `--dry-run`, `--opencode-only`, `--antigravity-only`, `--claude-only`, `--mcp-only`, `--mcp-server=NOM`, `--no-backup`, `--help`.
+- **Génère et fusionne** les configurations MCP OpenCode/Antigravity (sans secrets exposés).
+- Options : `--local`, `--dry-run`, `--opencode-only`, `--antigravity-only`, `--mcp-only`, `--mcp-server=NOM`, `--no-backup`, `--help`.
 
-> ⚠️ Les agents OpenCode, Antigravity et Claude Code ont des formats **différents** : le script synchronise les agents OpenCode (`opencode/agents/`), les agents Antigravity (`antigravity/agents/`), les agents Claude Code (`claude/agents/`) et les workflows Antigravity (`antigravity/workflows/`).
-> ⚠️ Claude Code ne supporte pas la syntaxe `{file:...}` d'OpenCode pour les secrets MCP — voir `docs/CLAUDE.md` §3 pour `export-mcp-tokens.sh`.
+> ⚠️ Les agents OpenCode et Antigravity ont des formats **différents** : le script synchronise les agents OpenCode (`opencode/agents/`), les agents Antigravity (`antigravity/agents/`) et les workflows Antigravity (`antigravity/workflows/`).
 
 
 ## Agents (3)
 
-| Agent | Mode OC/AG | Mode Claude | Rôle |
-|-------|------------|-------------|------|
-| `lead-dev` | primary | subagent (pas de « primary » chez Claude) | Cycle produit complet (cadrage → dev → doc) |
-| `ops-quality` | subagent | subagent | Validation, Git, déploiement, RUNBOOK |
-| `integrations` | subagent | subagent | Paiements, webhooks, emails, R2, n8n |
+| Agent | Mode OC/AG | Rôle |
+|-------|------------|------|
+| `lead-dev` | primary | Cycle produit complet (cadrage → dev → doc) |
+| `ops-quality` | subagent | Validation, Git, déploiement, RUNBOOK |
+| `integrations` | subagent | Paiements, webhooks, emails, R2, n8n |
 
 ## Industrialisation « Agents-as-Code » & CI
 
-Les 9 fichiers agents ne sont plus édités à la main : ils sont compilés depuis une **source canonique unique** pour garantir une parité stricte sans dérive.
+Les 6 fichiers agents ne sont plus édités à la main : ils sont compilés depuis une **source canonique unique** pour garantir une parité stricte sans dérive.
 
 - **Source unique** : `agents-src/{role}.body.md` + `agents-src/frontmatter/{outil}/{role}.yaml`
 - **Générateur** : `node scripts/build-agents.mjs` (supporte `--check` pour la CI)
 - **Validateur déterministe** : `node scripts/validate-setup.mjs` (85 contrôles statiques : syntaxe YAML, règles CSO, plafonds tokens, parité workflows/commandes, zéro terme banni, zéro secret)
 - **Evals de routage** : `evals/skill-triggers.json` + `node scripts/eval-triggers.mjs` (18 cas de tests couvrant 100 % des 16 skills et leurs exclusions)
 - **CI GitHub Actions** : `.github/workflows/validate-setup.yml` exécuté sur chaque push et PR
-- **Garde-fous hooks** : hooks déterministes Claude Code dans `hooks/` et synchronisés dans `~/.claude/settings.json`
+- **Garde-fous hooks** : hooks déterministes dans `hooks/`, testés via `node --test hooks/hooks.test.mjs` (SPEC-009)
 
 ## Documentation détaillée
 
@@ -110,5 +106,4 @@ Les 9 fichiers agents ne sont plus édités à la main : ils sont compilés depu
 - `docs/SYNC.md` — fonctionnement du script de synchronisation
 - `docs/OPENCODE.md` — spécificités OpenCode (agents, skills, permissions)
 - `docs/ANTIGRAVITY.md` — spécificités Antigravity (subagents, workflows, rules)
-- `docs/CLAUDE.md` — spécificités Claude Code (subagents, skills, secrets MCP `${VAR}`)
 - `opencode/README-MIGRATION.md` — historique de la migration (17 → 3 agents, 36 → 10 skills)

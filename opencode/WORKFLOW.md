@@ -142,7 +142,6 @@ Lors de la création d'un SaaS et tout au long du développement :
 - **Un serveur désactivé se déclare différemment selon la cible** — comportement à connaître :
   - **OpenCode** → déclaré avec `enabled: false` (visible en `opencode mcp list`, non chargé) ;
   - **Antigravity** → déclaré avec `disabled: true` ;
-  - **Claude** → **absent** : le script le retire (`claude mcp remove`) tant qu'il est désactivé, et le réenregistre à l'activation. Claude n'a pas d'état « désactivé » en scope user.
 - **Pourquoi désactiver plutôt que supprimer** : un serveur `enabled: false` reste déclaré, documenté et réactivable en une ligne — et surtout ses **schémas d'outils ne sont pas chargés** dans le contexte de chaque session. C'est le levier principal d'économie de tokens sur les serveurs verbeux.
 
 ## Jetons & secrets d'agent
@@ -160,7 +159,6 @@ Lors de la création d'un SaaS et tout au long du développement :
 - **Renommer un jeton global** = renommer le fichier **et** le `{{TOKEN:<nom>}}` de `mcp.servers.json`, puis resynchroniser.
 - **Roter un jeton** ne suffit pas à le mettre en service partout :
   - **OpenCode** lit `{file:…}` **à chaque appel** → effet immédiat ;
-  - **Claude** lit `${MCP_<NOM>_TOKEN}`, peuplé par `scripts/export-mcp-tokens.sh` **au démarrage du shell** → il faut **re-sourcer le script ou ouvrir un nouveau terminal**, sinon Claude garde l'ancien jeton et échoue en 401 sans que le fichier soit en cause ;
   - **Antigravity** reçoit le jeton **injecté en clair** → nécessite une resynchronisation.
   - Symptôme typique : le même jeton fonctionne dans un outil et pas dans l'autre.
 - Inventaire complet, pièges de maintenance et procédures de rotation : `~/.config/opencode/.tokens/README.md`.

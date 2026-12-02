@@ -2,7 +2,7 @@
 name: api-paiements
 description: Integration de la passerelle de paiement unifiee Agence Bulles (Wave, Orange Money, MTN, Moov, cartes bancaires). Endpoints sandbox et live, verification HMAC temps constant, dunning, idempotence et factures PDF. Utiliser des qu'un flux financier ou webhook de paiement est en jeu. Pour la conception generale d'API REST, voir api-best-practices.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: integrations
   domain: api

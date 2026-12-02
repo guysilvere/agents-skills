@@ -2,7 +2,7 @@
 name: shared-graft
 description: Indexation du code par graft (@nanonets/graft) — vérifier que le projet est indexé, interroger le graphe au lieu de grep/read, et rafraîchir l'index après des changements. Charger au début de toute session sur un projet existant, et après toute modification de code significative.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: tous
   domain: productivite

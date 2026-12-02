@@ -2,7 +2,7 @@
 name: api-best-practices
 description: Guide de conception et d'audit d'API RESTful (standards REST, gestion d'erreur, pagination, idempotence applicative, review checklist). Utiliser pour concevoir, auditer ou documenter des endpoints REST internes ou externes. Pour l'integration specifique de la passerelle de paiement Mobile Money et cartes, voir api-paiements.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: integrations
   domain: api
