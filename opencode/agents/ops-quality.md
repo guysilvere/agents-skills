@@ -1,7 +1,7 @@
 ---
 description: "Validation et livraison : tests locaux, lint, build, Lighthouse, a11y, cycle Git, déploiement"
 mode: subagent
-model: deepseek/deepseek-v4-flash
+model: opencode-go/deepseek-v4.1-flash
 steps: 25
 permissions:
   - action: subagent

@@ -1,6 +1,6 @@
 description: "Pilote le cycle produit complet : cadrage, naming, stack, design, specs, dev, living doc"
 mode: all
-model: deepseek/deepseek-v4
+model: opencode-go/glm-5.3
 steps: 40
 permissions:
   - action: subagent
