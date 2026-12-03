@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [2.12.0] — 2026-12-03
+
+### Ajouté
+- **Serveur MCP Dynadot** (`01da44a`) : gestion des domaines via OAuth.
+- **Auditeur périodique du workflow** (`ef89507`) : hook Stop + CI, templates Markdown alignés.
+- **Digitalisation du cockpit QA** (`4424f78`) : `/admin/specs` et `/admin/test` au format tabulaire (Purpose + étapes PASS/FAIL), workflow aligné.
+- **Scénarios de tests Agile PWA** (`8b2ceb0`) : commande `/test-plan`.
+- **Page interactive des interactions agents/skills/phases** (`3b3a5cb`) dans `WORKFLOW.md`.
+
+### Modifié
+- **Retrait de Claude Code de l'écosystème** (`c1eb6b2`) : l'écosystème est recentré sur OpenCode + Antigravity.
+
+### Corrigé
+- **Chargement des agents OpenCode** (`3f8eddf`) : frontmatter `tools` invalide réparé.
+- **Modèles retirés du catalogue des fournisseurs** (`89abac5`) : `deepseek/deepseek-v4` et `deepseek/deepseek-v4-flash` disparus — `ops-quality` et `integrations` passent sur `opencode-go/deepseek-v4.1-flash`, `lead-dev` sur `opencode-go/glm-5.3`. Antigravity non affecté (alias `flash`).
+
+## [2.11.0] — 2026-11-18
+
+> Entrée ajoutée rétroactivement (rattrapage : omise lors de la release).
+
+- **Alignement multi-outils, garde-fous déterministes et industrialisation agents-as-code** (`98f1475`, SPEC-001 à SPEC-010).
+
 ## [2.10.0] — 2026-11-17
 
 ### Ajouté
