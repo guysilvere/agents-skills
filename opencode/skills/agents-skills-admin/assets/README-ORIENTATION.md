@@ -7,7 +7,7 @@
 | Élément | 🟦 OpenCode | 🟩 Antigravity | ⚪ Partagé |
 |---------|-------------|----------------|-----------|
 | Règles globales | `~/.config/opencode/AGENTS.md` | `~/.gemini/GEMINI.md` | ❌ |
-| Règles projet | `AGENTS.md` racine (fallback `CLAUDE.md`) | `.agents/rules/*.md` | ❌ |
+| Règles projet | `AGENTS.md` racine | `.agents/rules/*.md` | ❌ |
 | Règles externes | champ `instructions` dans opencode.json | `@mentions` dans les rules | ❌ |
 | Skills globales | `~/.config/opencode/skills/<nom>/SKILL.md` | `~/.gemini/config/skills/<nom>/SKILL.md` | ⚠️ contenu identique, à dupliquer ou symlink |
 | Skills projet | `.opencode/skills/` **et** `.agents/skills/` | `.agents/skills/` | ✅ **`.agents/skills/` = dossier commun** |

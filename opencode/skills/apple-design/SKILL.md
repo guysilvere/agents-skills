@@ -2,7 +2,7 @@
 name: apple-design
 description: Principes physiques de motion et micro-interactions Apple pour web et PWA (latence zero, suivi tactile 1:1, ressorts physiques interruptibles, transfert de velocite, matieres translucides). Utiliser lors de l'implementation de gestes tactiles ou d'animations fluides. Ne pas utiliser pour la DA globale (voir design-pwa-system) ni pour le scrollytelling marketing (voir scroll-craft).
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: tous
   domain: frontend-ui

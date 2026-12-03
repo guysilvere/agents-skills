@@ -30,7 +30,7 @@ Charge la skill pertinente en début de mission (skills globales : `~/.gemini/co
 - **Paiements / webhooks / factures / dunning** : `api-paiements`
 - **Design API REST** : `api-best-practices`
 - **Toute opération Git & GitHub Issues** : `shared-git-conventions`
-- **Administration des outils IA (OpenCode + Antigravity + Claude Code)** : `agents-skills-admin`
+- **Administration des outils IA (OpenCode + Antigravity)** : `agents-skills-admin`
 
 ## Économie de tokens (5 réflexes continus)
 

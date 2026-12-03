@@ -2,7 +2,7 @@
 name: design-pwa-system
 description: Design system UI pour PWA mobiles (direction artistique, palettes, typographies, tokens CSS MASTER.md, composants et stress-test visuel). Utiliser pour concevoir ou styliser des interfaces applicatives SaaS. Ne pas utiliser pour la cinématique de scroll de landing pages (voir scroll-craft) ni pour le parcours fonctionnel (voir design-ux-flow).
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: design

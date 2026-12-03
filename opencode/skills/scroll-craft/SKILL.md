@@ -2,7 +2,7 @@
 name: scroll-craft
 description: Conception de landing pages et sites vitrines premium scrollytelling (8 grammaires, hero multi-plans, scrubbing video et validation frame-by-frame shoot.mjs). Utiliser pour les sites vitrines et landings marketing (Phases 3 et 9). Ne pas utiliser pour les interfaces applicatives ou dashboards SaaS (voir design-pwa-system et design-ux-flow).
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: design

@@ -7,7 +7,7 @@
  *  1. Structure & frontmatter YAML des 16 skills (longueur <= 200 lignes, CSO, syntaxe)
  *  2. Conformité du frontmatter des agents et des commandes/workflows
  *  3. Parité stricte opencode/commands/ ↔ antigravity/workflows/
- *  4. Parité 100% des 9 agents avec agents-src/
+ *  4. Parité 100% des 6 agents avec agents-src/
  *  5. Absence de termes bannis (GeniusPay) et de secrets en clair
  */
 
@@ -183,7 +183,7 @@ for (const wf of workflows) {
 // =============================================================================
 // 3. AGENTS SOURCE CANONIQUE & GÉNÉRATION (SPEC-010 REQ-01)
 // =============================================================================
-const TARGETS = ['opencode', 'antigravity', 'claude'];
+const TARGETS = ['opencode', 'antigravity'];
 const ROLES = ['lead-dev', 'ops-quality', 'integrations'];
 const AGENTS_SRC = join(ROOT_DIR, 'agents-src');
 
@@ -259,7 +259,7 @@ check(`Dataset evals/skill-triggers.json existe et valide`, () => {
 // =============================================================================
 // 5. TERMES BANNIS ET DÉTECTION STATIQUE DE SECRETS
 // =============================================================================
-const SCANNED_DIRS = ['opencode', 'antigravity', 'claude', 'agents-src', 'hooks', 'scripts'];
+const SCANNED_DIRS = ['opencode', 'antigravity', 'agents-src', 'hooks', 'scripts'];
 
 function walkDir(dir, cb) {
   if (!existsSync(dir)) return;

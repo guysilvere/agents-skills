@@ -109,7 +109,7 @@
     "expectedSkill": "agents-skills-admin",
     "forbiddenSkills": ["shared-git-conventions", "pwa-developpement"],
     "category": "admin",
-    "rationale": "Administration des outils IA (OpenCode, Antigravity, Claude Code)."
+    "rationale": "Administration des outils IA (OpenCode, Antigravity)."
   },
   {
     "id": "eval-15-shared-graft",

@@ -2,7 +2,7 @@
 name: shared-eco-tokens
 description: Référence d'arbitrage de modèles et optimisation de coût pour sessions longues ou traitements par lots. Utiliser à la demande lorsqu'une tâche nécessite de choisir le modèle le plus adapté (flash vs capable) ou d'auditer la consommation de tokens.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: tous
   domain: productivite

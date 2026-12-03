@@ -2,7 +2,7 @@
 name: pwa-test-harness
 description: Cockpit digitalise de specifications (/admin/specs) et banc de tests QA (/admin/test) lies a la base locale SQLite/Turso. Format Test Case Purpose + tableau d'etapes numerotees (PASS/FAIL/NOT APPLICABLE), lecture directe DB par l'IA et jalon humain bloquant avant modification.
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: architecture

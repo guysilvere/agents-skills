@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Interactif Agence Bulles — Agents, Skills &amp; Phases</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #111623;
+      --surface-2: #171e2f;
+      --surface-3: #1e273d;
+      --border: #25304a;
+      --border-strong: #3a4c75;
+      --text: #eef3fb;
+      --muted: #8ea0bd;
+      --lead: #38bdf8;
+      --ops: #a78bfa;
+      --integ: #34d399;
+      --stop: #f87171;
+      --agile: #fbbf24;
+      --shared: #94a3b8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(167, 139, 250, 0.09), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 20px 64px;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--lead);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    .btn.primary {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--lead);
+    }
+    .btn.primary:hover { background: rgba(56, 189, 248, 0.25); }
+    .btn.running {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--agile);
+    }
+    .btn.active-tab {
+      background: var(--surface-3);
+      border-color: var(--lead);
+      color: var(--lead);
+    }
+
+    select.sim-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main interactive workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Graph Canvas */
+    .graph-shell {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .graph-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 1.4;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-path.dimmed { opacity: 0.06; }
+
+    .edge-path.active {
+      stroke-width: 2.4;
+      opacity: 0.95;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .edge-path.flow {
+      stroke-dasharray: 7 7;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .graph-columns {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 230px 1fr 250px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .graph-columns {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .graph-svg { display: none; }
+    }
+
+    .col-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 1280px) {
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Nodes */
+    .node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .node:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .node.dimmed {
+      opacity: 0.22;
+    }
+
+    .node.selected, .node.sim-active {
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
+
+    .node.accent-lead.selected, .node.accent-lead.related, .node.accent-lead.sim-active {
+      border-color: var(--lead);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 6px 20px rgba(56, 189, 248, 0.12);
+    }
+
+    .node.accent-ops.selected, .node.accent-ops.related, .node.accent-ops.sim-active {
+      border-color: var(--ops);
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.3), 0 6px 20px rgba(167, 139, 250, 0.12);
+    }
+
+    .node.accent-integ.selected, .node.accent-integ.related, .node.accent-integ.sim-active {
+      border-color: var(--integ);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3), 0 6px 20px rgba(52, 211, 153, 0.12);
+    }
+
+    .node.accent-agile.selected, .node.accent-agile.related, .node.accent-agile.sim-active {
+      border-color: var(--agile);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 6px 20px rgba(251, 191, 36, 0.14);
+    }
+
+    .node.accent-shared.selected, .node.accent-shared.related, .node.accent-shared.sim-active {
+      border-color: #cbd5e1;
+      box-shadow: 0 0 0 1px rgba(203, 213, 225, 0.25);
+    }
+
+    /* Agent Card */
+    .agent-node {
+      padding: 14px;
+    }
+
+    .agent-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .agent-role {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .agent-meta {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Relay box under agents */
+    .relay-card {
+      margin-top: 14px;
+      background: rgba(15, 21, 34, 0.8);
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .relay-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .relay-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      margin-bottom: 5px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .relay-line:hover, .relay-line.active {
+      border-color: var(--agile);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    /* Skill Chip */
+    .skill-node {
+      padding: 8px 10px;
+    }
+
+    .skill-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .skill-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Phase Node */
+    .phase-node {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phase-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .phase-idx {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    .phase-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Badges */
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-lead { color: var(--lead); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+    .pill-ops { color: var(--ops); background: rgba(167, 139, 250, 0.12); border-color: rgba(167, 139, 250, 0.3); }
+    .pill-integ { color: var(--integ); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.3); }
+    .pill-stop { color: var(--stop); background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); }
+    .pill-agile { color: var(--agile); background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); }
+    .pill-shared { color: #cbd5e1; background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.3); }
+
+    /* Inspector Sidebar */
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-type {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--lead);
+      font-weight: 700;
+    }
+
+    .inspector-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .inspector-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .inspector-section h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .clickable-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .clickable-tag:hover { border-color: var(--lead); }
+
+    .detail-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .detail-list li {
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .detail-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--lead);
+    }
+
+    /* Simulation Console */
+    .sim-console {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--agile);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sim-progress {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .sim-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--lead), var(--agile), var(--ops));
+      transition: width 0.3s ease;
+    }
+
+    .sim-log-line {
+      line-height: 1.45;
+      color: #dbeafe;
+    }
+
+    .sim-log-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Lower reference strip */
+    .bottom-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .ref-card h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .families-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .family-chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .stop-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .stop-chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fecaca;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Agence Bulles — Carte Interactive</div>
+        <h1>Interactions Agents, Skills &amp; Phases (0 à 10)</h1>
+        <p class="subtitle">
+          Clique ou survole n'importe quel <strong>Agent</strong>, <strong>Skill</strong> ou <strong>Phase</strong> pour tracer les connexions en direct, ou lance une simulation pas à pas.
+        </p>
+      </div>
+      <div class="toolbar-group">
+        <span class="pill pill-lead">3 Agents</span>
+        <span class="pill pill-agile">16 Skills</span>
+        <span class="pill pill-ops">11 Phases (0–10)</span>
+        <span class="pill pill-stop">Jalons STOP</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <select id="sim-scenario" class="sim-select" aria-label="Scénario de simulation">
+          <option value="agile-feature">Scénario : Feature Agile (/spec → /test-plan → Code → /validate)</option>
+          <option value="full-lifecycle">Scénario : Cycle complet PWA (Phases 0 → 10)</option>
+          <option value="payment-flow">Scénario : Flux Paiement (lead-dev ↔ integrations ↔ ops-quality)</option>
+          <option value="bug-fix">Scénario : Incident &amp; Bug (Issue GitHub → /fix → /validate)</option>
+        </select>
+        <button id="btn-play" class="btn primary" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          <span>Lancer la simulation</span>
+        </button>
+        <button id="btn-step" class="btn" type="button">Étape suivante</button>
+        <button id="btn-reset" class="btn" type="button">Réinitialiser</button>
+      </div>
+      <div class="hint" id="selection-hint">Astuce : clique sur un bloc pour verrouiller son graphe de dépendances.</div>
+    </div>
+
+    <div class="workspace">
+      <div class="graph-shell" id="graph-shell">
+        <svg class="graph-svg" id="graph-svg" aria-hidden="true"></svg>
+
+        <div class="graph-columns">
+          <!-- Column 1: Agents -->
+          <div>
+            <div class="col-header">
+              <span>1. Agents</span>
+              <span>3 rôles</span>
+            </div>
+            <div class="col-stack" id="col-agents"></div>
+
+            <div class="relay-card">
+              <div class="relay-title">Relais inter-agents</div>
+              <div id="relays-list"></div>
+            </div>
+          </div>
+
+          <!-- Column 2: Skills -->
+          <div>
+            <div class="col-header">
+              <span>2. Skills globales</span>
+              <span>16 skills</span>
+            </div>
+            <div class="skills-grid" id="col-skills"></div>
+          </div>
+
+          <!-- Column 3: Phases -->
+          <div>
+            <div class="col-header">
+              <span>3. Phases Workflow</span>
+              <span>0 → 10</span>
+            </div>
+            <div class="col-stack" id="col-phases"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector Panel -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-head">
+          <div>
+            <div class="inspector-type" id="ins-type">Vue globale</div>
+            <div class="inspector-title" id="ins-title">Écosystème Agence Bulles</div>
+          </div>
+          <span class="pill pill-lead" id="ins-badge">Actif</span>
+        </div>
+
+        <p class="inspector-desc" id="ins-desc">
+          Sélectionne un Agent, une Skill ou une Phase sur le graphe pour inspecter ses connexions exactes, ses livrables, ses commandes slash et ses règles de relais.
+        </p>
+
+        <div class="sim-console" id="sim-console">
+          <div class="sim-console-head">
+            <span id="sim-status">Simulateur prêt</span>
+            <span id="sim-counter">0 / 0</span>
+          </div>
+          <div class="sim-progress"><div class="sim-progress-bar" id="sim-bar"></div></div>
+          <div class="sim-log-line" id="sim-msg">Choisis un scénario ci-dessus puis clique sur « Lancer la simulation » pour voir les agents et skills s'activer en temps réel.</div>
+          <div class="sim-log-meta" id="sim-relay">Format relais : Spec · Issue · Fichiers · Commandes · Résultat · Bloquants</div>
+        </div>
+
+        <div class="inspector-section" id="ins-sec-1">
+          <h4 id="ins-sec-1-title">Commandes slash clés</h4>
+          <div class="tag-list" id="ins-sec-1-body"></div>
+        </div>
+
+        <div class="inspector-section" id="ins-sec-2">
+          <h4 id="ins-sec-2-title">Connexions actives</h4>
+          <div class="tag-list" id="ins-sec-2-body"></div>
+        </div>
+
+        <div class="inspector-section" id="ins-sec-3">
+          <h4 id="ins-sec-3-title">Règles &amp; livrables</h4>
+          <ul class="detail-list" id="ins-sec-3-body"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="ref-card">
+        <h3>5 familles de scénarios Agile (/test-plan → docs/tests/SCENARIOS-XXX.md)</h3>
+        <div class="families-row">
+          <span class="family-chip">1. Nominal (Happy Path)</span>
+          <span class="family-chip">2. Alternatif (Variantes / Annulation)</span>
+          <span class="family-chip">3. Limites &amp; Erreurs (Zod, Doublons)</span>
+          <span class="family-chip">4. Sécurité &amp; RBAC (Anti-IDOR Turso)</span>
+          <span class="family-chip">5. PWA, Mobile 390×844 &amp; Offline</span>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <h3>Jalons humains obligatoires (STOP — validation explicite)</h3>
+        <div class="stop-grid">
+          <span class="stop-chip">Fin Phase 0 (Cadrage)</span>
+          <span class="stop-chip">Fin Phase 2 (Stack)</span>
+          <span class="stop-chip">Fin Phase 4 (Données)</span>
+          <span class="stop-chip">Spec Paiement / Hors Sandbox</span>
+          <span class="stop-chip">Déploiement &amp; Migration distante</span>
+          <span class="stop-chip">Merge main / Tag / Release / Suppression</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Source canonique : <code>opencode/WORKFLOW.md</code> · Synchronisé sur OpenCode et Antigravity</span>
+      <span>Environnement local : Docker OrbStack + Caddy <code>.test</code> + SQLite <code>file:&lt;projet&gt;.local.db</code> + <code>docs/credentials.md</code> (gitignoré)</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA MODEL — Agents, Skills, Phases, Relays & Simulations
+    // =========================================================================
+    const AGENTS = [
+      {
+        id: 'agent-lead',
+        name: 'lead-dev',
+        accent: 'lead',
+        role: 'Agent principal — cycle produit complet, specs, scénarios Agile, code & living doc',
+        commands: ['/cadrage', '/new-pwa', '/spec', '/test-plan', '/fix', '/adr', '/docs-sync', '/threat-model'],
+        rules: [
+          'Pilote les phases 0 à 6, 9 et 10 (living doc).',
+          'Conçoit docs/tests/SCENARIOS-XXX.md en Phase 5 avant de coder (Shift-Left).',
+          'Écrit les tests unitaires + intégration et lance lint/typecheck avant de déléguer.',
+          'Délègue validation/Git/déploiement à ops-quality et paiements/emails/R2 à integrations.'
+        ]
+      },
+      {
+        id: 'agent-integ',
+        name: 'integrations',
+        accent: 'integ',
+        role: 'Subagent — paiements, webhooks HMAC, dunning, emails Brevo, R2, seeds DB, n8n',
+        commands: ['/test-plan (cas sandbox)', 'scripts/seed'],
+        rules: [
+          'Complète SCENARIOS-XXX sur les flux externes (HMAC, idempotence, échec sandbox).',
+          'Écrit les tests d’intégration des webhooks et paiements.',
+          'Jalon STOP obligatoire avant toute implémentation paiement ou passage en live.'
+        ]
+      },
+      {
+        id: 'agent-ops',
+        name: 'ops-quality',
+        accent: 'ops',
+        role: 'Subagent — validation QA, secrets, Lighthouse, Git, PR/release & Coolify/Cloudflare',
+        commands: ['/validate', '/audit', '/deploy', '/release'],
+        rules: [
+          'Ne corrige jamais le code : il audite, juge et rapporte.',
+          'Exige 100 % des scénarios P0_BLOCKING au vert (/admin/test + Playwright).',
+          'Ouvre ou commente une Issue GitHub sur tout blocage ⛔ ou ⚠️ récurrent.',
+          'Gère la branche testing, commits conventionnels, PR → main, tags SemVer et RUNBOOK.'
+        ]
+      }
+    ];
+
+    const SKILLS = [
+      { id: 'sk-cadrage', name: 'pwa-cadrage', sub: 'Cadrage, naming, blueprint, STRIDE', accent: 'lead', agents: ['agent-lead'], phases: ['p0', 'p1', 'p2'], desc: 'Définition du problème, stress-test de l’idée, naming, stack, blueprint, monétisation et modélisation STRIDE.' },
+      { id: 'sk-ux', name: 'design-ux-flow', sub: 'Parcours UX 10 étapes', accent: 'lead', agents: ['agent-lead'], phases: ['p3'], desc: 'Méthodologie UX en 10 étapes pour parcours applicatifs PWA (navigation couloir, micro-victoires, notifications).' },
+      { id: 'sk-design', name: 'design-pwa-system', sub: 'DA, tokens CSS, composants UI', accent: 'lead', agents: ['agent-lead'], phases: ['p3'], desc: 'Design system UI mobile-first (palettes, typographies, tokens CSS, composants, zéro emoji).' },
+      { id: 'sk-apple', name: 'apple-design', sub: 'Motion physique & gestes 1:1', accent: 'lead', agents: ['agent-lead'], phases: ['p3', 'p6'], desc: 'Principes physiques de motion Apple (latence 0ms, ressorts interruptibles, GPU-only).' },
+      { id: 'sk-scroll', name: 'scroll-craft', sub: 'Landings vitrines scrollytelling', accent: 'lead', agents: ['agent-lead'], phases: ['p3', 'p9'], desc: 'Conception de landing pages scroll-driven (8 grammaires, hero multi-plans, validation shoot.mjs).' },
+      { id: 'sk-3d', name: 'design-3d', sub: 'Visuels 3D Three.js procéduraux', accent: 'lead', agents: ['agent-lead'], phases: ['p3', 'p9'], desc: 'Création de scènes et objets 3D procéduraux Three.js sans meshes lourds.' },
+      { id: 'sk-dev', name: 'pwa-developpement', sub: 'Code, SPEC-XXX, DATABASE, ADR', accent: 'lead', agents: ['agent-lead'], phases: ['p2', 'p4', 'p5', 'p6', 'p10'], desc: 'Scaffolding Docker/Caddy, SPEC-XXX, DATABASE.md anti-IDOR, ADR, standards code et living documentation.' },
+      { id: 'sk-harness', name: 'pwa-test-harness', sub: 'Scénarios Agile + /admin/test', accent: 'agile', agents: ['agent-lead', 'agent-integ', 'agent-ops'], phases: ['p4', 'p5', 'p6', 'p7'], desc: 'Template SCENARIOS-XXX (5 familles Agile), cockpit /admin/specs & /admin/test, schéma harness.sql et sync-specs.ts.' },
+      { id: 'sk-api', name: 'api-best-practices', sub: 'Design & audit API REST + Zod', accent: 'lead', agents: ['agent-lead', 'agent-integ'], phases: ['p4', 'p5', 'p6'], desc: 'Standards REST, pagination, idempotence applicative, erreurs uniformes et contrats OpenAPI depuis Zod.' },
+      { id: 'sk-pay', name: 'api-paiements', sub: 'Wave, OM, MTN, cartes, HMAC', accent: 'integ', agents: ['agent-integ'], phases: ['p5', 'p6'], desc: 'Passerelle de paiement unifiée (sandbox & live), vérification HMAC temps constant, dunning et factures PDF.' },
+      { id: 'sk-valid', name: 'pwa-validation', sub: 'Secrets, QA, E2E, Lighthouse', accent: 'ops', agents: ['agent-ops'], phases: ['p7'], desc: 'Séquence complète : gitleaks, lint, typecheck, unit, build, preview Caddy .test, /admin/test (100 % P0), Playwright, Lighthouse, a11y, SEO, sécurité.' },
+      { id: 'sk-deploy', name: 'pwa-deploiement', sub: 'Coolify, Cloudflare, R2, RUNBOOK', accent: 'ops', agents: ['agent-ops', 'agent-integ'], phases: ['p8'], desc: 'Déploiement Coolify + Cloudflare (proxy orange, Zero Trust), sauvegardes R2 et RUNBOOK d’exploitation.' },
+      { id: 'sk-git', name: 'shared-git-conventions', sub: 'testing, PR, Issues, SemVer', accent: 'ops', agents: ['agent-ops', 'agent-lead'], phases: ['p1', 'p6', 'p7', 'p10'], desc: 'Branche testing unique, Conventional Commits, GitHub Issues avant /fix, PR obligatoire vers main, tags SemVer et releases.' },
+      { id: 'sk-graft', name: 'shared-graft', sub: 'Graphe de contexte code ($0)', accent: 'shared', agents: ['agent-lead', 'agent-ops', 'agent-integ'], phases: ['p6', 'p7'], desc: 'Indexation déterministe @nanonets/graft : interroger le graphe avant grep/read et lancer graft build après modification.' },
+      { id: 'sk-eco', name: 'shared-eco-tokens', sub: 'Arbitrage modèle & coût tokens', accent: 'shared', agents: ['agent-lead', 'agent-ops', 'agent-integ'], phases: ['p0', 'p6'], desc: 'Référence à la demande pour arbitrer entre modèles rapides et capables ou auditer la consommation.' },
+      { id: 'sk-admin', name: 'agents-skills-admin', sub: 'Administration 3 outils IA', accent: 'shared', agents: ['agent-lead'], phases: ['p10'], desc: 'Gestion de agents-src/, build-agents.mjs, validate-setup.mjs, parité commandes/workflows et sync-skills.sh.' }
+    ];
+
+    const PHASES = [
+      { id: 'p0', num: '0', name: 'Cadrage', accent: 'lead', stop: true, agents: ['agent-lead'], commands: ['/cadrage', '/threat-model'], deliverables: ['docs/CADRAGE.md', 'Stress-test & monétisation', 'Validation humaine STOP'] },
+      { id: 'p1', num: '1', name: 'Naming & Repo', accent: 'lead', stop: false, agents: ['agent-lead'], commands: ['/new-pwa'], deliverables: ['Nom validé + repo GitHub', 'Branche testing', 'Port dans PROJECTS_REGISTRY.md'] },
+      { id: 'p2', num: '2', name: 'Stack & Architecture', accent: 'lead', stop: true, agents: ['agent-lead'], commands: ['/adr'], deliverables: ['docs/BLUEPRINT.md', 'Docker OrbStack + Caddy .test', 'docs/credentials.md (gitignoré)', 'Validation humaine STOP'] },
+      { id: 'p3', num: '3', name: 'Design System', accent: 'lead', stop: false, agents: ['agent-lead'], commands: ['design-pwa-system'], deliverables: ['docs/DESIGN_SYSTEM.md', 'Parcours UX 10 étapes', 'Tokens CSS mobile-first'] },
+      { id: 'p4', num: '4', name: 'Modèle de données', accent: 'lead', stop: true, agents: ['agent-lead'], commands: ['DATABASE.md'], deliverables: ['docs/DATABASE.md (matrice anti-IDOR)', 'Schéma harness.sql', 'Base file:<projet>.local.db', 'Validation humaine STOP'] },
+      { id: 'p5', num: '5', name: 'Specs & Scénarios Agile', accent: 'agile', stop: true, agile: true, agents: ['agent-lead', 'agent-integ'], commands: ['/spec', '/test-plan'], deliverables: ['docs/specs/SPEC-XXX.md', 'docs/tests/SCENARIOS-XXX.md (5 familles)', 'Synchro /admin/specs & /admin/test', 'STOP si spec paiement'] },
+      { id: 'p6', num: '6', name: 'Développement', accent: 'agile', stop: false, agile: true, agents: ['agent-lead', 'agent-integ'], commands: ['/fix', 'graft build'], deliverables: ['Code fonctionnel guidé par SCENARIOS-XXX', 'Tests unitaires + intégration', 'Lint + typecheck + tests rapides verts'] },
+      { id: 'p7', num: '7', name: 'Validation & QA', accent: 'ops', stop: false, agile: true, agents: ['agent-ops'], commands: ['/validate', '/audit'], deliverables: ['gitleaks + lint + build + preview Caddy', '100 % P0_BLOCKING (/admin/test + E2E)', 'Lighthouse + a11y + SEO + sécurité', 'Issue GitHub si ⛔ ou ⚠️ récurrent'] },
+      { id: 'p8', num: '8', name: 'Déploiement', accent: 'ops', stop: true, agents: ['agent-ops', 'agent-integ'], commands: ['/deploy'], deliverables: ['docs/RUNBOOK.md', 'Coolify + Cloudflare + R2', 'Validation humaine STOP'] },
+      { id: 'p9', num: '9', name: 'SEO & Contenu', accent: 'lead', stop: false, agents: ['agent-lead'], commands: ['scroll-craft'], deliverables: ['Landing page, OG, JSON-LD', 'robots.txt + sitemap.xml', 'Images AVIF/WebP'] },
+      { id: 'p10', num: '10', name: 'Living Doc & Release', accent: 'ops', stop: true, agents: ['agent-lead', 'agent-ops'], commands: ['/docs-sync', '/release'], deliverables: ['USER_GUIDE, BLUEPRINT, SCENARIOS à jour', 'PR testing → main (CI verte)', 'Tag SemVer vX.Y.Z + Release', 'Validation humaine STOP'] }
+    ];
+
+    const RELAYS = [
+      { id: 'rel-1', from: 'agent-lead', to: 'agent-ops', label: 'lead-dev → ops-quality', desc: 'Relais validation : code + tests rapides verts → /validate (max 3 allers-retours).', skills: ['sk-harness', 'sk-valid', 'sk-git'], phases: ['p6', 'p7', 'p10'] },
+      { id: 'rel-2', from: 'agent-lead', to: 'agent-integ', label: 'lead-dev → integrations', desc: 'Délégation externe : paiement, webhooks HMAC, emails Brevo, stockage R2, seeds DB.', skills: ['sk-pay', 'sk-api', 'sk-harness'], phases: ['p5', 'p6'] },
+      { id: 'rel-3', from: 'agent-integ', to: 'agent-ops', label: 'integrations → ops-quality', desc: 'Livraison intégration : tests sandbox + scénarios externes prêts pour /validate.', skills: ['sk-pay', 'sk-valid', 'sk-deploy'], phases: ['p6', 'p7', 'p8'] }
+    ];
+
+    const SIMULATIONS = {
+      'agile-feature': [
+        { title: '1. Rédaction Spec (/spec)', agents: ['agent-lead'], skills: ['sk-dev'], phases: ['p5'], msg: 'lead-dev crée docs/specs/SPEC-004.md (Intent, User Story, REQ, EDGE, RBAC) jusqu’à APPROVED.', relay: 'Spec : SPEC-004 | Statut : APPROVED → prêt pour /test-plan' },
+        { title: '2. Plan de tests Agile (/test-plan)', agents: ['agent-lead'], skills: ['sk-harness'], phases: ['p5'], msg: 'lead-dev génère docs/tests/SCENARIOS-004.md (5 familles Agile PWA) et synchronise /admin/test via sync-specs.ts.', relay: 'Livrable : docs/tests/SCENARIOS-004.md | 8 scénarios (3 P0, 4 P1, 1 P2)' },
+        { title: '3. Implémentation Shift-Left', agents: ['agent-lead'], skills: ['sk-dev', 'sk-api', 'sk-graft'], phases: ['p6'], msg: 'lead-dev code la fonctionnalité + tests unitaires/intégration, vérifie lint/typecheck et lance graft build.', relay: 'Relais lead-dev → ops-quality | Commandes : lint, typecheck, vitest, graft build → ✅' },
+        { title: '4. Validation & QA (/validate)', agents: ['agent-ops'], skills: ['sk-valid', 'sk-harness', 'sk-git'], phases: ['p7'], msg: 'ops-quality lance gitleaks, build, preview Docker/Caddy, déroule /admin/test + Playwright (100 % P0) et Lighthouse.', relay: 'Rapport ops-quality : P0 3/3 ✅ · P1 4/4 ✅ · Lighthouse 96 · Verdict : ✅ Prêt à commiter' },
+        { title: '5. Commit & Living Doc', agents: ['agent-ops', 'agent-lead'], skills: ['sk-git', 'sk-dev'], phases: ['p10'], msg: 'ops-quality commite sur testing (Conventional Commits) ; lead-dev met à jour USER_GUIDE.md.', relay: 'Branche : testing | Commit : feat(auth): ... | En attente STOP pour PR → main' }
+      ],
+      'full-lifecycle': [
+        { title: 'Phase 0–2 : Cadrage, Naming & Stack', agents: ['agent-lead'], skills: ['sk-cadrage', 'sk-dev', 'sk-git'], phases: ['p0', 'p1', 'p2'], msg: 'CADRAGE.md → STOP → repo + branche testing → BLUEPRINT.md + Docker/Caddy + credentials.md → STOP.', relay: 'Jalons humains validés : Phase 0 ✅, Phase 2 ✅' },
+        { title: 'Phase 3–4 : Design & Données', agents: ['agent-lead'], skills: ['sk-ux', 'sk-design', 'sk-dev', 'sk-harness'], phases: ['p3', 'p4'], msg: 'DESIGN_SYSTEM.md puis DATABASE.md (matrice anti-IDOR Turso) + harness.sql → STOP.', relay: 'Base locale : file:<projet>.local.db | Jalon Phase 4 ✅' },
+        { title: 'Phase 5 : Specs & /test-plan', agents: ['agent-lead', 'agent-integ'], skills: ['sk-dev', 'sk-harness', 'sk-pay'], phases: ['p5'], msg: 'SPEC-XXX.md + SCENARIOS-XXX.md (5 familles Agile) + synchro /admin/test.', relay: 'Cockpit QA initialisé | Couverture P0/P1 définie avant le code' },
+        { title: 'Phase 6 : Développement', agents: ['agent-lead', 'agent-integ'], skills: ['sk-dev', 'sk-api', 'sk-pay', 'sk-graft'], phases: ['p6'], msg: 'Code métier + intégrations externes + tests auto + graft build.', relay: 'Relais → ops-quality | Tests rapides : ✅' },
+        { title: 'Phase 7–8 : Validation & Déploiement', agents: ['agent-ops'], skills: ['sk-valid', 'sk-harness', 'sk-deploy'], phases: ['p7', 'p8'], msg: '/validate (100 % P0, Lighthouse, sécurité) → STOP → /deploy Coolify/Cloudflare + RUNBOOK.md.', relay: 'Verdict : ✅ | Jalon déploiement validé' },
+        { title: 'Phase 9–10 : SEO & Release', agents: ['agent-lead', 'agent-ops'], skills: ['sk-scroll', 'sk-dev', 'sk-git'], phases: ['p9', 'p10'], msg: 'Landing SEO + Living Doc (/docs-sync) → STOP → PR testing → main + Tag v1.0.0 (/release).', relay: 'Release v1.0.0 publiée ✅' }
+      ],
+      'payment-flow': [
+        { title: '1. Spec Paiement + STOP', agents: ['agent-lead'], skills: ['sk-dev'], phases: ['p5'], msg: 'SPEC-PAY-001 rédigée avec matrice RBAC et flux Wave/OM/MTN/Cartes. Arrêt STOP obligatoire.', relay: '⛔ STOP — validation humaine requise : spec paiement avant implémentation' },
+        { title: '2. Scénarios Agile Paiement', agents: ['agent-lead', 'agent-integ'], skills: ['sk-harness', 'sk-pay'], phases: ['p5'], msg: 'SCENARIOS-PAY-001.md couvre succès sandbox, échec, annulation, HMAC invalide, double webhook (idempotence), dunning.', relay: 'integrations complète les cas sandbox | 6 scénarios P0_BLOCKING' },
+        { title: '3. Implémentation Sandbox', agents: ['agent-integ'], skills: ['sk-pay', 'sk-api', 'sk-graft'], phases: ['p6'], msg: 'integrations code checkout sandbox, webhook timingSafeEqual, table processed_events et tests d’intégration.', relay: 'Relais integrations → ops-quality | Sandbox : ✅ (jamais de live sans STOP)' },
+        { title: '4. Audit Sécurité & QA', agents: ['agent-ops'], skills: ['sk-valid', 'sk-harness'], phases: ['p7'], msg: 'ops-quality vérifie gitleaks, signature HMAC, anti-IDOR et 100 % P0 sur /admin/test + Playwright.', relay: 'Sécurité : ✅ | Scénarios paiement P0 : 6/6 ✅' }
+      ],
+      'bug-fix': [
+        { title: '1. Détection & Issue GitHub', agents: ['agent-ops'], skills: ['sk-valid', 'sk-git'], phases: ['p7'], msg: '/validate détecte un échec P0 (⛔) sur TC-AUTH-04 (IDOR). ops-quality ouvre l’Issue #42 avant tout fix.', relay: 'Verdict : ⛔ Bloquant | Issue : #42 | Retour à lead-dev (tour 1/3)' },
+        { title: '2. Diagnostic & Correctif (/fix)', agents: ['agent-lead'], skills: ['sk-graft', 'sk-dev', 'sk-git'], phases: ['p6'], msg: 'lead-dev localise avec graft callers, corrige authorize.ts, ajoute le test de non-régression et commente #42.', relay: 'Spec : SPEC-AUTH | Issue : #42 | Fichiers : authorize.ts, auth.test.ts | graft build ✅' },
+        { title: '3. Re-validation & Clôture', agents: ['agent-ops'], skills: ['sk-valid', 'sk-harness', 'sk-git'], phases: ['p7'], msg: 'ops-quality rejoue /validate : TC-AUTH-04 passe au vert. Commit fix(auth): ... (Closes #42).', relay: 'Verdict : ✅ | Issue #42 fermée | Retours : 1/3' }
+      ]
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let locked = null; // { type: 'agent'|'skill'|'phase'|'relay', id: string }
+    let hovered = null;
+    let simTimer = null;
+    let simIndex = -1;
+
+    // =========================================================================
+    // RENDER NODES
+    // =========================================================================
+    function renderAll() {
+      const colAgents = document.getElementById('col-agents');
+      const colSkills = document.getElementById('col-skills');
+      const colPhases = document.getElementById('col-phases');
+      const relaysList = document.getElementById('relays-list');
+
+      colAgents.innerHTML = AGENTS.map((a) => {
+        const skCount = SKILLS.filter((s) => s.agents.includes(a.id)).length;
+        const phCount = PHASES.filter((p) => p.agents.includes(a.id)).length;
+        return `
+          <div class="node agent-node accent-${a.accent}" data-type="agent" data-id="${a.id}" id="${a.id}">
+            <div class="agent-title">
+              <span>${a.name}</span>
+              <span class="pill pill-${a.accent}">${a.id === 'agent-lead' ? 'Primary' : 'Subagent'}</span>
+            </div>
+            <div class="agent-role">${a.role}</div>
+            <div class="agent-meta">
+              <span class="pill pill-shared">${skCount} skills</span>
+              <span class="pill pill-shared">${phCount} phases</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      relaysList.innerHTML = RELAYS.map((r) => `
+        <div class="relay-line" data-type="relay" data-id="${r.id}" id="${r.id}">
+          <span><strong>${r.label}</strong></span>
+          <span class="pill pill-agile">Relais</span>
+        </div>
+      `).join('');
+
+      colSkills.innerHTML = SKILLS.map((s) => `
+        <div class="node skill-node accent-${s.accent}" data-type="skill" data-id="${s.id}" id="${s.id}">
+          <div class="skill-name">
+            <span>${s.name}</span>
+            <span class="pill pill-${s.accent}">${s.agents.length}A</span>
+          </div>
+          <div class="skill-sub">${s.sub}</div>
+        </div>
+      `).join('');
+
+      colPhases.innerHTML = PHASES.map((p) => `
+        <div class="node phase-node accent-${p.accent}" data-type="phase" data-id="${p.id}" id="${p.id}">
+          <div class="phase-left">
+            <span class="phase-idx">${p.num}</span>
+            <span class="phase-label">${p.name}</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            ${p.agile ? '<span class="pill pill-agile">QA</span>' : ''}
+            ${p.stop ? '<span class="pill pill-stop">STOP</span>' : ''}
+          </div>
+        </div>
+      `).join('');
+
+      bindNodeEvents();
+      requestAnimationFrame(drawEdges);
+    }
+
+    // =========================================================================
+    // SVG EDGES
+    // =========================================================================
+    function getEdgeList() {
+      const edges = [];
+      SKILLS.forEach((s) => {
+        s.agents.forEach((aId) => {
+          edges.push({ from: aId, to: s.id, kind: 'agent-skill', accent: s.accent });
+        });
+        s.phases.forEach((pId) => {
+          edges.push({ from: s.id, to: pId, kind: 'skill-phase', accent: s.accent });
+        });
+      });
+      return edges;
+    }
+
+    const ALL_EDGES = getEdgeList();
+
+    function accentColor(accent) {
+      const map = {
+        lead: '#38bdf8',
+        ops: '#a78bfa',
+        integ: '#34d399',
+        agile: '#fbbf24',
+        shared: '#cbd5e1'
+      };
+      return map[accent] || '#94a3b8';
+    }
+
+    function drawEdges() {
+      const shell = document.getElementById('graph-shell');
+      const svg = document.getElementById('graph-svg');
+      const shellRect = shell.getBoundingClientRect();
+
+      svg.setAttribute('viewBox', `0 0 ${shellRect.width} ${shellRect.height}`);
+      svg.innerHTML = '';
+
+      ALL_EDGES.forEach((e, idx) => {
+        const fromEl = document.getElementById(e.from);
+        const toEl = document.getElementById(e.to);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const x1 = r1.right - shellRect.left;
+        const y1 = r1.top + r1.height / 2 - shellRect.top;
+        const x2 = r2.left - shellRect.left;
+        const y2 = r2.top + r2.height / 2 - shellRect.top;
+
+        const dx = Math.max(24, (x2 - x1) * 0.5);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('class', 'edge-path');
+        path.dataset.from = e.from;
+        path.dataset.to = e.to;
+        path.dataset.accent = e.accent;
+        path.dataset.idx = String(idx);
+        svg.appendChild(path);
+      });
+
+      applyVisualState();
+    }
+
+    // =========================================================================
+    // HIGHLIGHTING & INSPECTOR
+    // =========================================================================
+    function computeActiveSet(focus) {
+      if (!focus) return null;
+      const nodes = new Set();
+
+      if (focus.type === 'agent') {
+        nodes.add(focus.id);
+        SKILLS.forEach((s) => {
+          if (s.agents.includes(focus.id)) {
+            nodes.add(s.id);
+            s.phases.forEach((pId) => {
+              const p = PHASES.find((x) => x.id === pId);
+              if (p && p.agents.includes(focus.id)) nodes.add(pId);
+            });
+          }
+        });
+        PHASES.forEach((p) => { if (p.agents.includes(focus.id)) nodes.add(p.id); });
+      } else if (focus.type === 'skill') {
+        const s = SKILLS.find((x) => x.id === focus.id);
+        if (s) {
+          nodes.add(s.id);
+          s.agents.forEach((a) => nodes.add(a));
+          s.phases.forEach((p) => nodes.add(p));
+        }
+      } else if (focus.type === 'phase') {
+        const p = PHASES.find((x) => x.id === focus.id);
+        if (p) {
+          nodes.add(p.id);
+          p.agents.forEach((a) => nodes.add(a));
+          SKILLS.forEach((s) => {
+            if (s.phases.includes(p.id)) nodes.add(s.id);
+          });
+        }
+      } else if (focus.type === 'relay') {
+        const r = RELAYS.find((x) => x.id === focus.id);
+        if (r) {
+          nodes.add(r.from);
+          nodes.add(r.to);
+          r.skills.forEach((s) => nodes.add(s));
+          r.phases.forEach((p) => nodes.add(p));
+        }
+      } else if (focus.type === 'sim') {
+        focus.agents.forEach((a) => nodes.add(a));
+        focus.skills.forEach((s) => nodes.add(s));
+        focus.phases.forEach((p) => nodes.add(p));
+      }
+
+      return nodes;
+    }
+
+    function applyVisualState() {
+      const focus = hovered || locked;
+      const activeNodes = computeActiveSet(focus);
+
+      document.querySelectorAll('.node').forEach((el) => {
+        el.classList.remove('selected', 'related', 'dimmed', 'sim-active');
+        if (!activeNodes) return;
+
+        if (focus.type === 'sim') {
+          if (activeNodes.has(el.id)) el.classList.add('sim-active');
+          else el.classList.add('dimmed');
+        } else {
+          if (el.id === focus.id) el.classList.add('selected');
+          else if (activeNodes.has(el.id)) el.classList.add('related');
+          else el.classList.add('dimmed');
+        }
+      });
+
+      document.querySelectorAll('.relay-line').forEach((el) => {
+        el.classList.toggle('active', Boolean(focus && focus.type === 'relay' && focus.id === el.id));
+      });
+
+      document.querySelectorAll('.edge-path').forEach((path) => {
+        path.classList.remove('active', 'flow', 'dimmed');
+        path.style.stroke = '';
+        if (!activeNodes) return;
+
+        const isHit = activeNodes.has(path.dataset.from) && activeNodes.has(path.dataset.to);
+        if (isHit) {
+          path.classList.add('active', 'flow');
+          path.style.stroke = accentColor(path.dataset.accent);
+        } else {
+          path.classList.add('dimmed');
+        }
+      });
+
+      updateInspector(focus);
+    }
+
+    function updateInspector(focus) {
+      const elType = document.getElementById('ins-type');
+      const elTitle = document.getElementById('ins-title');
+      const elBadge = document.getElementById('ins-badge');
+      const elDesc = document.getElementById('ins-desc');
+      const s1Title = document.getElementById('ins-sec-1-title');
+      const s1Body = document.getElementById('ins-sec-1-body');
+      const s2Title = document.getElementById('ins-sec-2-title');
+      const s2Body = document.getElementById('ins-sec-2-body');
+      const s3Title = document.getElementById('ins-sec-3-title');
+      const s3Body = document.getElementById('ins-sec-3-body');
+
+      if (!focus || focus.type === 'sim') {
+        elType.textContent = focus ? 'Simulation active' : 'Vue globale';
+        elTitle.textContent = focus ? focus.title : 'Écosystème Agence Bulles';
+        elBadge.className = 'pill ' + (focus ? 'pill-agile' : 'pill-lead');
+        elBadge.textContent = focus ? 'En cours' : 'Actif';
+        elDesc.textContent = focus
+          ? focus.msg
+          : 'Clique sur un Agent, une Skill ou une Phase pour verrouiller ses connexions et inspecter son rôle exact.';
+
+        s1Title.textContent = 'Commandes slash principales';
+        s1Body.innerHTML = ['/cadrage', '/spec', '/test-plan', '/fix', '/validate', '/deploy', '/release', '/docs-sync']
+          .map((c) => `<span class="clickable-tag">${c}</span>`).join('');
+
+        s2Title.textContent = 'Raccourcis rapides';
+        s2Body.innerHTML = [
+          { type: 'agent', id: 'agent-lead', label: 'lead-dev' },
+          { type: 'agent', id: 'agent-integ', label: 'integrations' },
+          { type: 'agent', id: 'agent-ops', label: 'ops-quality' },
+          { type: 'skill', id: 'sk-harness', label: 'pwa-test-harness' },
+          { type: 'phase', id: 'p5', label: 'Phase 5 (QA Agile)' }
+        ].map((x) => `<span class="clickable-tag" data-jump-type="${x.type}" data-jump-id="${x.id}">${x.label}</span>`).join('');
+
+        s3Title.textContent = 'Principes clés';
+        s3Body.innerHTML = [
+          'Zéro modification directe sur main : branche testing unique + PR.',
+          'Shift-Left : /test-plan génère SCENARIOS-XXX.md avant de coder.',
+          '3 allers-retours maximum lead-dev ↔ ops-quality puis escalade humaine.'
+        ].map((t) => `<li>${t}</li>`).join('');
+        bindJumpTags();
+        return;
+      }
+
+      if (focus.type === 'agent') {
+        const a = AGENTS.find((x) => x.id === focus.id);
+        const relSkills = SKILLS.filter((s) => s.agents.includes(a.id));
+        const relPhases = PHASES.filter((p) => p.agents.includes(a.id));
+        elType.textContent = 'Agent';
+        elTitle.textContent = a.name;
+        elBadge.className = `pill pill-${a.accent}`;
+        elBadge.textContent = a.id === 'agent-lead' ? 'Primary' : 'Subagent';
+        elDesc.textContent = a.role;
+
+        s1Title.textContent = 'Commandes utilisées';
+        s1Body.innerHTML = a.commands.map((c) => `<span class="clickable-tag">${c}</span>`).join('');
+
+        s2Title.textContent = `Skills chargées (${relSkills.length}) & Phases (${relPhases.length})`;
+        s2Body.innerHTML = relSkills.map((s) => `<span class="clickable-tag" data-jump-type="skill" data-jump-id="${s.id}">${s.name}</span>`).join('');
+
+        s3Title.textContent = 'Responsabilités & règles';
+        s3Body.innerHTML = a.rules.map((r) => `<li>${r}</li>`).join('');
+      } else if (focus.type === 'skill') {
+        const s = SKILLS.find((x) => x.id === focus.id);
+        elType.textContent = 'Skill globale';
+        elTitle.textContent = s.name;
+        elBadge.className = `pill pill-${s.accent}`;
+        elBadge.textContent = `${s.agents.length} agent(s)`;
+        elDesc.textContent = s.desc;
+
+        s1Title.textContent = 'Agents qui la chargent';
+        s1Body.innerHTML = s.agents.map((aId) => {
+          const a = AGENTS.find((x) => x.id === aId);
+          return `<span class="clickable-tag" data-jump-type="agent" data-jump-id="${a.id}">${a.name}</span>`;
+        }).join('');
+
+        s2Title.textContent = 'Phases concernées';
+        s2Body.innerHTML = s.phases.map((pId) => {
+          const p = PHASES.find((x) => x.id === pId);
+          return `<span class="clickable-tag" data-jump-type="phase" data-jump-id="${p.id}">P${p.num} · ${p.name}</span>`;
+        }).join('');
+
+        s3Title.textContent = 'Emplacement canonique';
+        s3Body.innerHTML = `<li><code>opencode/skills/${s.name}/SKILL.md</code></li><li>Synchronisée vers OpenCode et Antigravity via <code>sync-skills.sh</code>.</li>`;
+      } else if (focus.type === 'phase') {
+        const p = PHASES.find((x) => x.id === focus.id);
+        const relSkills = SKILLS.filter((s) => s.phases.includes(p.id));
+        elType.textContent = `Phase ${p.num}`;
+        elTitle.textContent = p.name;
+        elBadge.className = 'pill ' + (p.stop ? 'pill-stop' : `pill-${p.accent}`);
+        elBadge.textContent = p.stop ? 'STOP requis' : 'Standard';
+        elDesc.textContent = p.agile
+          ? 'Phase du cœur Agile Shift-Left : spécification, scénarios de tests élaborés, code et preuve QA.'
+          : 'Phase structurée du workflow Agence Bulles avec livrables versionnés.';
+
+        s1Title.textContent = 'Commandes & Agents';
+        s1Body.innerHTML = [
+          ...p.agents.map((aId) => {
+            const a = AGENTS.find((x) => x.id === aId);
+            return `<span class="clickable-tag" data-jump-type="agent" data-jump-id="${a.id}">${a.name}</span>`;
+          }),
+          ...p.commands.map((c) => `<span class="clickable-tag">${c}</span>`)
+        ].join('');
+
+        s2Title.textContent = `Skills mobilisées (${relSkills.length})`;
+        s2Body.innerHTML = relSkills.map((s) => `<span class="clickable-tag" data-jump-type="skill" data-jump-id="${s.id}">${s.name}</span>`).join('');
+
+        s3Title.textContent = 'Livrables & sorties';
+        s3Body.innerHTML = p.deliverables.map((d) => `<li>${d}</li>`).join('');
+      } else if (focus.type === 'relay') {
+        const r = RELAYS.find((x) => x.id === focus.id);
+        elType.textContent = 'Protocole de relais';
+        elTitle.textContent = r.label;
+        elBadge.className = 'pill pill-agile';
+        elBadge.textContent = 'Max 3 tours';
+        elDesc.textContent = r.desc;
+
+        s1Title.textContent = 'Skills impliquées';
+        s1Body.innerHTML = r.skills.map((sId) => {
+          const s = SKILLS.find((x) => x.id === sId);
+          return `<span class="clickable-tag" data-jump-type="skill" data-jump-id="${s.id}">${s.name}</span>`;
+        }).join('');
+
+        s2Title.textContent = 'Phases actives';
+        s2Body.innerHTML = r.phases.map((pId) => {
+          const p = PHASES.find((x) => x.id === pId);
+          return `<span class="clickable-tag" data-jump-type="phase" data-jump-id="${p.id}">P${p.num} · ${p.name}</span>`;
+        }).join('');
+
+        s3Title.textContent = 'Format de relais obligatoire';
+        s3Body.innerHTML = [
+          '<code>Spec</code> : SPEC-XXX (ou hors spec) · <code>Issue</code> : #id',
+          '<code>Fichiers</code> + <code>Commandes</code> lancées',
+          '<code>Résultat</code> : ✅ / ⚠️ / ⛔ + preuve + <code>Bloquants</code>'
+        ].map((t) => `<li>${t}</li>`).join('');
+      }
+
+      bindJumpTags();
+    }
+
+    function bindJumpTags() {
+      document.querySelectorAll('[data-jump-type]').forEach((tag) => {
+        tag.addEventListener('click', () => {
+          stopSimulation();
+          locked = { type: tag.dataset.jumpType, id: tag.dataset.jumpId };
+          hovered = null;
+          document.getElementById('selection-hint').textContent = `Verrouillé sur : ${tag.textContent} (clique à nouveau ou Réinitialiser pour libérer)`;
+          applyVisualState();
+        });
+      });
+    }
+
+    function bindNodeEvents() {
+      document.querySelectorAll('[data-type][data-id]').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          if (simTimer) return;
+          hovered = { type: el.dataset.type, id: el.dataset.id };
+          applyVisualState();
+        });
+        el.addEventListener('mouseleave', () => {
+          if (simTimer) return;
+          hovered = null;
+          applyVisualState();
+        });
+        el.addEventListener('click', () => {
+          stopSimulation();
+          const clicked = { type: el.dataset.type, id: el.dataset.id };
+          if (locked && locked.type === clicked.type && locked.id === clicked.id) {
+            locked = null;
+            document.getElementById('selection-hint').textContent = 'Astuce : clique sur un bloc pour verrouiller son graphe de dépendances.';
+          } else {
+            locked = clicked;
+            document.getElementById('selection-hint').textContent = `Verrouillé sur : ${el.id} (clique à nouveau pour déverrouiller)`;
+          }
+          hovered = null;
+          applyVisualState();
+        });
+      });
+    }
+
+    // =========================================================================
+    // SIMULATION ENGINE
+    // =========================================================================
+    function getCurrentSteps() {
+      const key = document.getElementById('sim-scenario').value;
+      return SIMULATIONS[key] || SIMULATIONS['agile-feature'];
+    }
+
+    function renderSimStep(index) {
+      const steps = getCurrentSteps();
+      if (index < 0 || index >= steps.length) return;
+      const step = steps[index];
+
+      locked = { type: 'sim', ...step };
+      hovered = null;
+
+      document.getElementById('sim-status').textContent = step.title;
+      document.getElementById('sim-counter').textContent = `${index + 1} / ${steps.length}`;
+      document.getElementById('sim-bar').style.width = `${((index + 1) / steps.length) * 100}%`;
+      document.getElementById('sim-msg').textContent = step.msg;
+      document.getElementById('sim-relay').textContent = step.relay;
+      document.getElementById('selection-hint').textContent = `Simulation active — étape ${index + 1}/${steps.length}`;
+
+      applyVisualState();
+    }
+
+    function stopSimulation() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+      const btn = document.getElementById('btn-play');
+      btn.classList.remove('running');
+      btn.classList.add('primary');
+      btn.querySelector('span').textContent = 'Lancer la simulation';
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (simTimer) {
+        stopSimulation();
+        return;
+      }
+      const steps = getCurrentSteps();
+      if (simIndex >= steps.length - 1 || simIndex < 0) simIndex = 0;
+      else simIndex += 1;
+
+      const btn = document.getElementById('btn-play');
+      btn.classList.remove('primary');
+      btn.classList.add('running');
+      btn.querySelector('span').textContent = 'Pause simulation';
+
+      renderSimStep(simIndex);
+      simTimer = setInterval(() => {
+        simIndex += 1;
+        if (simIndex >= steps.length) {
+          stopSimulation();
+          return;
+        }
+        renderSimStep(simIndex);
+      }, 2800);
+    });
+
+    document.getElementById('btn-step').addEventListener('click', () => {
+      stopSimulation();
+      const steps = getCurrentSteps();
+      simIndex = (simIndex + 1) % steps.length;
+      renderSimStep(simIndex);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      stopSimulation();
+      simIndex = -1;
+      locked = null;
+      hovered = null;
+      document.getElementById('sim-status').textContent = 'Simulateur prêt';
+      document.getElementById('sim-counter').textContent = '0 / 0';
+      document.getElementById('sim-bar').style.width = '0%';
+      document.getElementById('sim-msg').textContent = 'Choisis un scénario ci-dessus puis clique sur « Lancer la simulation » pour voir les agents et skills s’activer en temps réel.';
+      document.getElementById('sim-relay').textContent = 'Format relais : Spec · Issue · Fichiers · Commandes · Résultat · Bloquants';
+      document.getElementById('selection-hint').textContent = 'Astuce : clique sur un bloc pour verrouiller son graphe de dépendances.';
+      applyVisualState();
+    });
+
+    document.getElementById('sim-scenario').addEventListener('change', () => {
+      stopSimulation();
+      simIndex = -1;
+    });
+
+    // Init & Responsive SVG Redraw
+    renderAll();
+    const ro = new ResizeObserver(() => drawEdges());
+    ro.observe(document.getElementById('graph-shell'));
+    window.addEventListener('resize', drawEdges);
+  </script>
+</body>
+</html>

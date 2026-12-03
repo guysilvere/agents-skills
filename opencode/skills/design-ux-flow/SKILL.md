@@ -2,7 +2,7 @@
 name: design-ux-flow
 description: Méthodologie UX en 10 étapes pour parcours applicatifs PWA (user flow, navigation couloir, micro-victoires, notifications). Utiliser pour concevoir l'expérience et le parcours utilisateur. Ne pas utiliser pour les tokens visuels ou composants UI (voir design-pwa-system) ni pour les landings vitrines (voir scroll-craft).
 license: MIT
-compatibility: opencode, antigravity, claude
+compatibility: opencode, antigravity
 metadata:
   audience: lead-dev
   domain: design

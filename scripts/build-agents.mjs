@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * scripts/build-agents.mjs
- * Génère les 9 fichiers agents (3 rôles × 3 outils) depuis agents-src/
+ * Génère les 6 fichiers agents (3 rôles × 2 outils) depuis agents-src/
  *
  * Usage:
  *   node scripts/build-agents.mjs         # Génère les fichiers
@@ -14,7 +14,7 @@ import { resolve, join } from 'node:path';
 const ROOT_DIR = resolve(import.meta.dirname, '..');
 const AGENTS_SRC = join(ROOT_DIR, 'agents-src');
 
-const TARGETS = ['opencode', 'antigravity', 'claude'];
+const TARGETS = ['opencode', 'antigravity'];
 const ROLES = ['lead-dev', 'ops-quality', 'integrations'];
 
 const isCheck = process.argv.includes('--check');
@@ -97,12 +97,12 @@ if (isCheck) {
     for (const d of diffs) {
       console.error(`  - ${d}`);
     }
-    console.error('\nExécutez `node scripts/build-agents.mjs` pour régénérer les 9 agents.');
+    console.error('\nExécutez `node scripts/build-agents.mjs` pour régénérer les 6 agents.');
     process.exit(1);
   } else {
-    console.log('✅ 9/9 agents synchronisés avec agents-src/');
+    console.log('✅ 6/6 agents synchronisés avec agents-src/');
     process.exit(0);
   }
 } else {
-  console.log('✅ Génération terminée avec succès (9 agents générés).');
+  console.log('✅ Génération terminée avec succès (6 agents générés).');
 }
