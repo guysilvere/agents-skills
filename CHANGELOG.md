@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [En cours]
+
+### Ajouté
+- **Serveur MCP Stitch (Google)** : génération de maquettes UI par IA — remote `https://stitch.googleapis.com/mcp`, auth par header `X-Goog-Api-Key`, jeton global `.tokens/stitch` (existant, chmod 600), `oauth: false`.
+
 ## [2.14.0] — 2026-12-03
 
 ### Ajouté

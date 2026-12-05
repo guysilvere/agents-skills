@@ -127,6 +127,19 @@
       },
       "oc": {},
       "ag": {}
+    },
+    {
+      "name": "stitch",
+      "transport": "remote",
+      "url": "https://stitch.googleapis.com/mcp",
+      "enabled": true,
+      "oauth": false,
+      "note": "Google Stitch — generation de maquettes UI par IA. Auth exclusive par header X-Goog-Api-Key (aucun OAuth) : jeton global .tokens/stitch, deja present (chmod 600).",
+      "headers": {
+        "X-Goog-Api-Key": "{{TOKEN:stitch}}"
+      },
+      "oc": {},
+      "ag": {}
     }
   ]
 }
