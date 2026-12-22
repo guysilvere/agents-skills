@@ -50,8 +50,8 @@ Charge la skill pertinente en début de mission (skills globales : `~/.gemini/co
 ## Git & versioning
 
 - Jamais de modification directe sur `main` : branche protégée, réservée aux merges via Pull Request. Exceptions : `README.md`, `.gitignore`, `AGENTS.md`, config CI/CD.
-- Branche de travail unique `testing`. Avant toute modification : `git branch --show-current` ; si `main`, bascule sur `testing` (créer la branche si absente).
-- Merge `testing` → `main` obligatoirement via PR GitHub (CI verte + validation humaine). `pull` avant de proposer un `push`.
+- Flux 3 branches : `testing` (tests & développement) → **`staging`** (pré-production, connectée à Coolify staging) → **`main`** (production). Avant toute modification : `git branch --show-current` ; si `main` ou `staging`, bascule sur `testing` (créer la branche si absente).
+- Promotions `testing` → `staging` puis `staging` → `main` obligatoirement via PR GitHub (CI verte + validation humaine). **`gh` CLI en priorité** (`gh pr create`, `gh pr merge`, `gh release create`) — ne pas déclencher le formulaire interactif MCP GitHub. `pull` avant de proposer un `push`.
 - Versioning SemVer : changement cassant = MAJOR, nouvelle fonctionnalité = MINOR, correctif = PATCH. Après merge : tag `vX.Y.Z` + release GitHub.
 - **Bugs & incidents (projets GitHub)** : ouvrir systématiquement une **Issue GitHub** (FR ou EN) **avant** d'entamer la résolution. Consigner les pistes, découvertes et itérations en commentaires. Fermer l'Issue dès que le problème est résolu et validé.
 

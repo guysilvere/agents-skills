@@ -32,14 +32,14 @@ Charge la skill `shared-git-conventions` :
 ## Étape 5 — Création de la Pull Request
 
 - Liste les Issues ouvertes liées (`list_issues` ou `gh issue list --state open`).
-- Crée la PR de `testing` vers `main` via le MCP GitHub (`create_pull_request`) ou `gh pr create` :
+- Crée la PR de `testing` vers `staging` (pré-prod) puis, après validation en staging, de `staging` vers `main` via **`gh pr create`** (ne pas utiliser le formulaire interactif MCP `create_pull_request`) :
   - Titre au format Conventional Commits.
   - Corps avec contexte, résumé des changements, validation effectuée et `Closes #<id>` pour chaque Issue résolue.
 
 ## Étape 6 — Merge de la Pull Request
 
 - Attends l'accord explicite de l'utilisateur avant le merge si celui-ci n'a pas été formulé dans la demande initiale.
-- Fusionne la PR sur GitHub via le MCP GitHub (`merge_pull_request`) ou `gh pr merge --merge`.
+- Fusionne la PR sur GitHub via **`gh pr merge --merge`**.
 
 ## Étape 7 — Synchronisation locale de main & Tag
 
@@ -49,13 +49,13 @@ Charge la skill `shared-git-conventions` :
 
 ## Étape 8 — Release GitHub
 
-- Crée et publie la release GitHub via `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."` (ou outils MCP GitHub).
+- Crée et publie la release GitHub via `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."`.
 - Notes de release claires et orientées utilisateur extraites du `CHANGELOG.md`.
 
-## Étape 9 — Réalignement de testing
+## Étape 9 — Réalignement de staging et testing
 
-- Bascule et réaligne `testing` sur `main` :
-  `git checkout testing && git merge main && git push origin testing`.
+- Bascule et réaligne `staging` et `testing` sur `main` :
+  `git checkout staging && git merge main && git push origin staging && git checkout testing && git merge staging && git push origin testing`.
 
 ## Étape 10 — Résumé
 

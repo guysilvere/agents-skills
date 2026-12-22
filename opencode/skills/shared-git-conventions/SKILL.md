@@ -1,6 +1,6 @@
 ---
 name: shared-git-conventions
-description: Conventions Git/GitHub Agence Bulles — branche testing unique, commits Conventional Commits, versioning SemVer, gestion des bugs via GitHub Issues (création avant fix, suivi, clôture), notes de release et descriptions de PR, merge et pull, MCP GitHub. À utiliser pour toute opération de versioning (via ops-quality).
+description: Conventions Git/GitHub Agence Bulles — flux 3 branches (testing, staging pré-prod, main prod), commits Conventional Commits, versioning SemVer, gestion des bugs via GitHub Issues (création avant fix, suivi, clôture), notes de release et descriptions de PR via gh CLI. À utiliser pour toute opération de versioning (via ops-quality).
 license: MIT
 compatibility: opencode, antigravity
 metadata:
@@ -15,8 +15,10 @@ metadata:
 
 ## Règle absolue : jamais de modification directe sur `main`
 - `main` = branche protégée, ne reçoit que des merges.
-- **Branche de travail unique : `testing`** (utilisateur solo — pas de branches par feature).
-- Workflow : `main (protégée) └─ testing (travail) → commit → push → merge → tag → release`.
+- **`testing`** : branche de développement et de tests (travail quotidien).
+- **`staging`** : branche de **pré-production**, connectée à l'instance Coolify staging (`agencebulles-testing`).
+- **`main`** : branche de **production**, protégée (ne reçoit que des merges via PR).
+- Workflow : `testing (dev & tests) → PR → staging (pré-prod Coolify) → PR → main (prod) → tag → release`.
 
 ## Vérification obligatoire avant toute modification
 1. `git branch --show-current`
@@ -39,16 +41,16 @@ metadata:
 - MAJOR = changement cassant · MINOR = nouvelle fonctionnalité · PATCH = correctif.
 - Proposer le bump adapté + mettre à jour `CHANGELOG.md` (template `assets/templates/CHANGELOG.md`).
 
-## Merge & pull (PR obligatoire sur `main`)
-- `main` est protégée : **aucun merge ni push direct sur `main`**.
-- Tout merge vers `main` passe obligatoirement par une Pull Request GitHub :
+## Merge & pull (PR obligatoire vers `staging` et `main`)
+- `main` et `staging` sont promues **uniquement via Pull Request GitHub** (CI verte + validation humaine) :
   1. Push de `testing` : `git push origin testing`
-  2. Création de la PR `testing` → `main` (MCP GitHub `create_pull_request` ou `gh pr create`) avec description (contexte, changements, validation).
-  3. Merge de la PR sur GitHub (MCP GitHub `merge_pull_request` ou `gh pr merge --merge`).
-  4. Récupération sur `main` local : `git checkout main && git pull origin main`.
-  5. Tagger (`git tag -a vX.Y.Z -m "..."`) + pusher le tag (`git push origin vX.Y.Z`).
-  6. Créer la release GitHub (`gh release create` ou MCP GitHub).
-  7. Réaligner `testing` : `git checkout testing && git merge main && git push origin testing`.
+  2. Création de la PR `testing` → `staging` (`gh pr create --base staging --head testing`) avec description (contexte, changements, validation) puis merge après CI verte (`gh pr merge --merge`) pour valider en pré-production Coolify.
+  3. Création de la PR `staging` → `main` (`gh pr create --base main --head staging`) avec description complète.
+  4. Merge de la PR sur GitHub (`gh pr merge --merge`).
+  5. Récupération sur `main` local : `git checkout main && git pull origin main`.
+  6. Tagger (`git tag -a vX.Y.Z -m "..."`) + pusher le tag (`git push origin vX.Y.Z`).
+  7. Créer la release GitHub (`gh release create`).
+  8. Réaligner `staging` et `testing` : `git checkout staging && git merge main && git push origin staging && git checkout testing && git merge staging && git push origin testing`.
 
 ## PR & releases
 - Description de PR : contexte, changements, impact, tests effectués → template `assets/templates/PR-template.md`.
@@ -62,11 +64,11 @@ metadata:
 - **Workflow `/fix`** : ouvrir/rattacher l'Issue **avant** de modifier le code ; utiliser `.github/ISSUE_TEMPLATE/{bug,feature,chore}.md` si présents.
 - **Traçabilité** : consigner en commentaires les pistes explorées, échecs intermédiaires et cause racine.
 - **Clôture** : fermer après validation (`Closes #<id>` dans la PR ou commentaire de synthèse).
-- **Outils** : MCP GitHub (`issue_write`, `add_issue_comment`) en priorité, sinon CLI `gh` (`gh issue create`, `gh issue comment`, `gh issue close`).
+- **Outils** : CLI `gh` en priorité (`gh issue create`, `gh issue comment`, `gh issue close`), sinon MCP GitHub (lecture seule si besoin).
 
-## GitHub MCP (privilégié sur la CLI gh)
-- Le MCP GitHub est authentifié : créer repos/branches/PR/issues/releases, lister, lire/écrire, commenter.
-- Utiliser les outils `github_*` plutôt que `gh` (pas de passes).
+## GitHub : `gh` CLI en priorité (pas de formulaire interactif MCP)
+- Utiliser la CLI `gh` (`gh pr create`, `gh pr merge`, `gh issue create`, `gh release create`) plutôt que les outils d'écriture MCP GitHub afin d'éviter le rendu de formulaires interactifs invisibles dans l'interface.
+- Réserver le MCP GitHub aux lectures (`list_*`, `get_*`) si nécessaire.
 
 ## Sécurité
 - `git push`, merge de PR et création de release nécessitent l'accord explicite de l'utilisateur.
